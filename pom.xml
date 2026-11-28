@@ -3,18 +3,18 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>org.metadatacenter</groupId>
   <artifactId>cedar-parent</artifactId>
-  <version>2.9.37</version>
+  <version>2.9.38</version>
   <packaging>pom</packaging>
   <name>CEDAR Parent</name>
   <description>Parent project for all Java-based CEDAR components</description>
   <url>https://github.com/metadatacenter</url>
   <properties>
-    <cedar.version>2.9.37</cedar.version>
+    <cedar.version>2.9.38</cedar.version>
     <dropwizard.version>5.0.2</dropwizard.version>
     <dropwizard.metrics.version>4.2.40</dropwizard.metrics.version>
     <mongodb.version>5.14.0</mongodb.version>
-    <keycloak.version>22.0.4</keycloak.version>
-    <keycloak-admin-client-jakarta.version>21.1.2</keycloak-admin-client-jakarta.version>
+    <keycloak.version>26.8.2</keycloak.version>
+    <keycloak-admin-client.version>26.0.13</keycloak-admin-client.version>
     <opensearch.version>2.19.7</opensearch.version>
     <org.neo4j.driver.version>5.28.15</org.neo4j.driver.version>
     <!-- 8.4.0 was the last 8.x release. Connector/J 9 supports MySQL 8.0 and later. It proposes
@@ -136,6 +136,13 @@
     <!-- How long Surefire and Failsafe wait for a test JVM's shutdown hooks before halting it.
          Embedded Neo4j, MariaDB and MongoDB stop in those hooks, and JaCoCo writes its data in one. -->
     <cedar.test.forkExitTimeoutSeconds>180</cedar.test.forkExitTimeoutSeconds>
+    <!-- How many test JVMs Surefire runs at once for one module. Each JVM runs its classes one
+         after another, so a test class shares configuration, services and embedded stores only with
+         the classes in its own JVM, and every JVM starts its stores on ports the operating system
+         assigns; any count is safe. One is the default because the full build already tests up to
+         sixteen modules at once: at 0.25C it took 270 seconds against 220 at one (2026-11-24). A
+         module tested on its own gains from more, as in -Dcedar.test.forkCount=4. -->
+    <cedar.test.forkCount>1</cedar.test.forkCount>
     <!-- The settings every test JVM takes, Surefire's and Failsafe's alike. Each plugin's
          configuration below lists the same system properties and environment variables, with
          these values, so an integration test that boots an application meets the same test
@@ -200,8 +207,14 @@
     <transitive.byte-buddy.version>1.18.17-jdk5</transitive.byte-buddy.version>
     <transitive.commons-compress.version>1.28.0</transitive.commons-compress.version>
     <transitive.angus-activation.version>2.0.3</transitive.angus-activation.version>
-    <transitive.jandex.version>2.4.5.Final</transitive.jandex.version>
     <transitive.asm.version>9.11.1</transitive.asm.version>
+    <!-- Bouncy Castle reaches every server through the Keycloak adapter's crypto module, which names
+         1.74, and org.json reaches it through Jedis, which names 20240303. Both of those releases
+         carry published advisories. Dependabot cannot report them, because the servers' poms name no
+         versions, so the fixed releases are managed here. Keep the three Bouncy Castle artifacts on
+         one release: bcpkix and bcutil are built against the bcprov of the same release. -->
+    <transitive.bouncycastle.version>1.87</transitive.bouncycastle.version>
+    <transitive.org-json.version>20260814</transitive.org-json.version>
   </properties>
   <distributionManagement>
     <snapshotRepository>
@@ -279,6 +292,16 @@
         <groupId>org.glassfish.jersey</groupId>
         <artifactId>jersey-bom</artifactId>
         <version>${org.glassfish.jersey.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <!-- Upgrade every Metrics artifact together. Managing only metrics-annotation and
+           metrics-healthchecks left the other ten on the 4.2.39 that Dropwizard names, so every
+           server ran two Metrics releases. The BOM and its parent manage Metrics artifacts only. -->
+      <dependency>
+        <groupId>io.dropwizard.metrics</groupId>
+        <artifactId>metrics-bom</artifactId>
+        <version>${dropwizard.metrics.version}</version>
         <type>pom</type>
         <scope>import</scope>
       </dependency>
@@ -446,6 +469,16 @@
         <version>${mongodb.version}</version>
       </dependency>
       <dependency>
+        <groupId>org.mongodb</groupId>
+        <artifactId>mongodb-driver-core</artifactId>
+        <version>${mongodb.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.mongodb</groupId>
+        <artifactId>bson</artifactId>
+        <version>${mongodb.version}</version>
+      </dependency>
+      <dependency>
         <groupId>org.keycloak</groupId>
         <artifactId>keycloak-common</artifactId>
         <version>${keycloak.version}</version>
@@ -457,13 +490,8 @@
       </dependency>
       <dependency>
         <groupId>org.keycloak</groupId>
-        <artifactId>keycloak-adapter-core</artifactId>
-        <version>${keycloak.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>org.keycloak</groupId>
-        <artifactId>keycloak-admin-client-jakarta</artifactId>
-        <version>${keycloak-admin-client-jakarta.version}</version>
+        <artifactId>keycloak-admin-client</artifactId>
+        <version>${keycloak-admin-client.version}</version>
       </dependency>
       <dependency>
         <groupId>org.keycloak</groupId>
@@ -514,6 +542,11 @@
         <artifactId>mariaDB4j</artifactId>
         <version>${ch.vorburger.mariadb4j.version}</version>
       </dependency>
+      <dependency>
+        <groupId>ch.vorburger.mariaDB4j</groupId>
+        <artifactId>mariaDB4j-core</artifactId>
+        <version>${ch.vorburger.mariadb4j.version}</version>
+      </dependency>
       <!--
         The platform database binaries, selected by an OS-activated profile in each consumer, since
         profiles do not travel with dependencies. Their version is the database, not the mariaDB4j
@@ -556,6 +589,17 @@
             <artifactId>jetty-webapp</artifactId>
           </exclusion>
         </exclusions>
+      </dependency>
+      <!-- Test classes use these two directly. They come with the harness, at its version. -->
+      <dependency>
+        <groupId>org.neo4j</groupId>
+        <artifactId>neo4j-configuration</artifactId>
+        <version>${org.neo4j.test.neo4j-harness.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.neo4j</groupId>
+        <artifactId>neo4j-graphdb-api</artifactId>
+        <version>${org.neo4j.test.neo4j-harness.version}</version>
       </dependency>
       <dependency>
         <groupId>org.jspecify</groupId>
@@ -613,6 +657,26 @@
       <dependency>
         <groupId>org.opensearch.client</groupId>
         <artifactId>opensearch-rest-high-level-client</artifactId>
+        <version>${opensearch.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.opensearch.client</groupId>
+        <artifactId>opensearch-rest-client</artifactId>
+        <version>${opensearch.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.opensearch</groupId>
+        <artifactId>opensearch-common</artifactId>
+        <version>${opensearch.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.opensearch</groupId>
+        <artifactId>opensearch-core</artifactId>
+        <version>${opensearch.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.opensearch</groupId>
+        <artifactId>opensearch-x-content</artifactId>
         <version>${opensearch.version}</version>
       </dependency>
       <dependency>
@@ -772,6 +836,11 @@
       </dependency>
       <dependency>
         <groupId>org.jboss.resteasy</groupId>
+        <artifactId>resteasy-client-api</artifactId>
+        <version>${resteasy.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.jboss.resteasy</groupId>
         <artifactId>resteasy-jackson2-provider</artifactId>
         <version>${resteasy.version}</version>
       </dependency>
@@ -805,6 +874,11 @@
       </dependency>
       <dependency>
         <groupId>io.dropwizard</groupId>
+        <artifactId>dropwizard-util</artifactId>
+        <version>${dropwizard.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.dropwizard</groupId>
         <artifactId>dropwizard-jersey</artifactId>
         <version>${dropwizard.version}</version>
       </dependency>
@@ -812,16 +886,6 @@
         <groupId>io.dropwizard</groupId>
         <artifactId>dropwizard-jetty</artifactId>
         <version>${dropwizard.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>io.dropwizard.metrics</groupId>
-        <artifactId>metrics-annotation</artifactId>
-        <version>${dropwizard.metrics.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>io.dropwizard.metrics</groupId>
-        <artifactId>metrics-healthchecks</artifactId>
-        <version>${dropwizard.metrics.version}</version>
       </dependency>
       <dependency>
         <groupId>io.dropwizard</groupId>
@@ -996,12 +1060,22 @@
       </dependency>
       <dependency>
         <groupId>org.apache.lucene</groupId>
+        <artifactId>lucene-join</artifactId>
+        <version>${transitive.lucene.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.lucene</groupId>
         <artifactId>lucene-queryparser</artifactId>
         <version>${transitive.lucene.version}</version>
       </dependency>
       <dependency>
         <groupId>org.glassfish.hk2</groupId>
         <artifactId>hk2-locator</artifactId>
+        <version>${transitive.hk2-locator.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.glassfish.hk2</groupId>
+        <artifactId>hk2-api</artifactId>
         <version>${transitive.hk2-locator.version}</version>
       </dependency>
       <dependency>
@@ -1075,14 +1149,31 @@
         <version>${transitive.angus-activation.version}</version>
       </dependency>
       <dependency>
-        <groupId>org.jboss</groupId>
-        <artifactId>jandex</artifactId>
-        <version>${transitive.jandex.version}</version>
-      </dependency>
-      <dependency>
         <groupId>org.ow2.asm</groupId>
         <artifactId>asm</artifactId>
         <version>${transitive.asm.version}</version>
+      </dependency>
+      <!-- Managed for their advisories rather than for a version split. See the matching
+           properties above. -->
+      <dependency>
+        <groupId>org.bouncycastle</groupId>
+        <artifactId>bcprov-jdk18on</artifactId>
+        <version>${transitive.bouncycastle.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.bouncycastle</groupId>
+        <artifactId>bcpkix-jdk18on</artifactId>
+        <version>${transitive.bouncycastle.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.bouncycastle</groupId>
+        <artifactId>bcutil-jdk18on</artifactId>
+        <version>${transitive.bouncycastle.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.json</groupId>
+        <artifactId>json</artifactId>
+        <version>${transitive.org-json.version}</version>
       </dependency>
     </dependencies>
   </dependencyManagement>
@@ -1135,6 +1226,26 @@
                   </includes>
                   <searchTransitive>true</searchTransitive>
                   <message>All Jersey modules must use ${org.glassfish.jersey.version}, as managed by the cedar-parent Jersey BOM. Remove individual version overrides.</message>
+                </bannedDependencies>
+              </rules>
+            </configuration>
+          </execution>
+          <execution>
+            <id>enforce-metrics-alignment</id>
+            <goals>
+              <goal>enforce</goal>
+            </goals>
+            <configuration>
+              <rules>
+                <bannedDependencies>
+                  <excludes>
+                    <exclude>io.dropwizard.metrics:*</exclude>
+                  </excludes>
+                  <includes>
+                    <include>io.dropwizard.metrics:*:[${dropwizard.metrics.version}]</include>
+                  </includes>
+                  <searchTransitive>true</searchTransitive>
+                  <message>All Metrics artifacts must use ${dropwizard.metrics.version}, as managed by the cedar-parent Metrics BOM. Remove individual version overrides.</message>
                 </bannedDependencies>
               </rules>
             </configuration>
@@ -1377,9 +1488,12 @@
                  data dump on a loaded machine, and the module then fails its coverage check with a
                  ratio of 0.00. -->
             <forkedProcessExitTimeoutInSeconds>${cedar.test.forkExitTimeoutSeconds}</forkedProcessExitTimeoutInSeconds>
+            <forkCount>${cedar.test.forkCount}</forkCount>
+            <reuseForks>true</reuseForks>
             <systemPropertyVariables>
-              <!-- cedar-test-support-library contributes a JUnit extension that clears its
-                   process-global environment override after every test class. -->
+              <!-- cedar-test-support-library contributes a JUnit extension that restores its
+                   test baseline, in place of the previous class's environment override, after
+                   every test class. -->
               <junit.jupiter.extensions.autodetection.enabled>true</junit.jupiter.extensions.autodetection.enabled>
               <!-- Backend-free server tests have no application-log Redis. Queue behavior is
                    covered separately against embedded Redis; avoid one network timeout for every
@@ -1589,24 +1703,30 @@
         </file>
       </activation>
       <properties>
-        <!-- Explicit dependency management and earlier BOM imports win over the platform import
-             below. Override their properties with the versions Keycloak 22.0.4 supplies. -->
-        <jackson.core.version>2.15.2</jackson.core.version>
-        <slf4j.version>2.0.6</slf4j.version>
-        <commons.io.version>2.13.0</commons.io.version>
-        <commons.codec.version>1.16.0</commons.codec.version>
-        <commons.collections4.version>4.4</commons.collections4.version>
-        <jboss.logging>3.5.1.Final</jboss.logging>
-        <google-guava.version>32.0.0-jre</google-guava.version>
-        <jakarta.xml.bind-api.version>4.0.0</jakarta.xml.bind-api.version>
-        <org.glassfish.jaxb.jaxb-runtime.version>4.0.3</org.glassfish.jaxb.jaxb-runtime.version>
+        <!-- CEDAR's explicit management and earlier BOM imports win over the platform import.
+             These provider-only values match Keycloak 26.8.2; the listener's platform gate
+             compares the complete graph, including exclusions, before release. -->
+        <apache.httpcomponents.legacy.core.version>4.4.16</apache.httpcomponents.legacy.core.version>
+        <apache.httpcomponents.legacy.httpclient.version>4.5.14</apache.httpcomponents.legacy.httpclient.version>
+        <commons.codec.version>1.22.1</commons.codec.version>
+        <commons.collections4.version>4.5.0</commons.collections4.version>
+        <google-guava.version>33.6.0-jre</google-guava.version>
+        <jackson.core.version>2.21.7</jackson.core.version>
+        <jakarta.annotation-api.version>3.0.0</jakarta.annotation-api.version>
+        <jakarta.ws.rs-api.version>3.1.0</jakarta.ws.rs-api.version>
+        <jakarta.xml.bind-api.version>4.0.5</jakarta.xml.bind-api.version>
+        <jboss.logging>3.6.3.Final</jboss.logging>
+        <org.jspecify.version>1.0.0</org.jspecify.version>
         <org.yaml.snakeyaml.version>2.0</org.yaml.snakeyaml.version>
-        <transitive.error-prone-annotations.version>2.19.1</transitive.error-prone-annotations.version>
-        <transitive.istack-commons-runtime.version>3.0.10</transitive.istack-commons-runtime.version>
-        <transitive.commons-logging.version>1.2</transitive.commons-logging.version>
-        <transitive.jakarta-activation-api.version>2.1.2</transitive.jakarta-activation-api.version>
-        <transitive.angus-activation.version>2.0.1</transitive.angus-activation.version>
-        <transitive.jandex.version>3.1.2</transitive.jandex.version>
+        <slf4j.version>2.0.18</slf4j.version>
+        <titanium-json-ld.version>1.3.3</titanium-json-ld.version>
+        <transitive.angus-activation.version>2.0.3</transitive.angus-activation.version>
+        <transitive.caffeine.version>3.2.4</transitive.caffeine.version>
+        <transitive.error-prone-annotations.version>2.49.0</transitive.error-prone-annotations.version>
+        <transitive.jakarta-activation-api.version>2.1.4</transitive.jakarta-activation-api.version>
+        <transitive.jakarta-inject-api.version>2.0.1</transitive.jakarta-inject-api.version>
+        <transitive.protobuf-java.version>4.35.0</transitive.protobuf-java.version>
+        <transitive.netty.version>4.1.139.Final</transitive.netty.version>
       </properties>
       <dependencyManagement>
         <dependencies>
@@ -1620,6 +1740,17 @@
           <!-- CEDAR's explicit Guava management also masks Keycloak's exclusions. Preserve the
                host platform's graph as well as its versions. -->
           <dependency>
+            <groupId>org.apache.httpcomponents</groupId>
+            <artifactId>httpclient</artifactId>
+            <version>${apache.httpcomponents.legacy.httpclient.version}</version>
+            <exclusions>
+              <exclusion>
+                <groupId>commons-logging</groupId>
+                <artifactId>commons-logging</artifactId>
+              </exclusion>
+            </exclusions>
+          </dependency>
+          <dependency>
             <groupId>com.google.guava</groupId>
             <artifactId>guava</artifactId>
             <version>${google-guava.version}</version>
@@ -1631,6 +1762,34 @@
               <exclusion>
                 <groupId>com.google.guava</groupId>
                 <artifactId>listenablefuture</artifactId>
+              </exclusion>
+            </exclusions>
+          </dependency>
+        </dependencies>
+      </dependencyManagement>
+    </profile>
+    <!-- RESTEasy needs Jandex only to scan for server resources, and CEDAR applications run
+         RESTEasy only as the Keycloak admin client's transport. Hibernate needs io.smallrye:jandex
+         3.x, which holds the same org.jboss.jandex classes, so with both present a shaded jar mixed
+         the classes of org.jboss:jandex 2.4.5 with those of 3.2.0. A Keycloak provider module is
+         left to the Keycloak platform, which supplies RESTEasy and Jandex at its own versions. -->
+    <profile>
+      <id>cedar-application</id>
+      <activation>
+        <file>
+          <missing>src/main/resources/META-INF/services/org.keycloak.events.EventListenerProviderFactory</missing>
+        </file>
+      </activation>
+      <dependencyManagement>
+        <dependencies>
+          <dependency>
+            <groupId>org.jboss.resteasy</groupId>
+            <artifactId>resteasy-core</artifactId>
+            <version>${resteasy.version}</version>
+            <exclusions>
+              <exclusion>
+                <groupId>org.jboss</groupId>
+                <artifactId>jandex</artifactId>
               </exclusion>
             </exclusions>
           </dependency>
