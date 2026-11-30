@@ -227,7 +227,7 @@
          fixes one of Shiro's advisories. The rest wait on the harness, like Neo4j's own. -->
     <transitive.jettison.version>1.5.7</transitive.jettison.version>
     <transitive.commons-configuration2.version>2.15.1</transitive.commons-configuration2.version>
-    <transitive.shiro.version>1.13.0</transitive.shiro.version>
+    <transitive.shiro.version>3.0.0</transitive.shiro.version>
     <transitive.assertj.version>3.27.7</transitive.assertj.version>
     <!-- The harness also brings Bouncy Castle's jdk15on artifacts and org.lz4:lz4-java. Neither can be
          fixed in place. Bouncy Castle stopped publishing jdk15on at 1.70, and the LZ4 project moved
