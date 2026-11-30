@@ -82,14 +82,13 @@
          These suites therefore provide backend-free graph, command, and queue coverage, not deployed
          Neo4j 5.26.0 / Redis 7.2.7 parity; those semantics require the real-stack smoke until the
          helpers are isolated or replaced. Flapdoodle and MariaDB4j provide the Mongo and MariaDB
-         test engines. Flapdoodle stays at 4.22.0. MongoDB published no macOS ARM build of 5.0, and
-         4.22.0 is the last release that resolves the x86-64 build there instead. From 4.23.0 every
-         suite that starts the embedded store on Apple silicon fails with "could not resolve package
-         for V5_0". Its operating-system detection, de.flapdoodle.os, is held separately at 1.11.1.
-         The 1.10.0 that 4.22.0 brings does not recognize Ubuntu 26.04, the release GitHub's
-         ubuntu-latest runners now provide, so it resolves no package there and the same error
-         stops every such suite in CI. 1.11.1 recognizes it, 4.22.0 then picks the Ubuntu 20.04
-         build, and that build starts once the CI job installs OpenSSL 1.1. -->
+         test engines. Flapdoodle was held at 4.22.0 while the suites ran MongoDB 5.0, which later
+         releases cannot resolve for macOS on ARM. The suites now run 8.0, which every release
+         resolves, so the hold no longer applies. Its operating-system detection, de.flapdoodle.os,
+         is held separately at 1.11.1. The 1.10.0 that 4.22.0 brings does not recognize Ubuntu
+         26.04, the release GitHub's ubuntu-latest runners now provide, so it resolves no package
+         there and every suite that starts the embedded store fails in CI. 1.11.1 recognizes it.
+         Raising Flapdoodle should let this override go. -->
     <com.github.codemonstur.embedded-redis.version>1.4.4</com.github.codemonstur.embedded-redis.version>
     <ch.vorburger.mariadb4j.version>3.3.1</ch.vorburger.mariadb4j.version>
     <ch.vorburger.mariadb4j.db.version>11.4.5</ch.vorburger.mariadb4j.db.version>

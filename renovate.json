@@ -131,13 +131,6 @@
       "allowedVersions": "<4.2.0"
     },
     {
-      "description": "Embedded Mongo 4.23.0 and later cannot resolve a MongoDB 5.0 server for macOS on ARM, which the deployed 5.0 requires, so every suite that starts it fails on Apple silicon. Linux CI does not see this.",
-      "matchPackageNames": [
-        "de.flapdoodle.embed:de.flapdoodle.embed.mongo"
-      ],
-      "allowedVersions": "<4.23.0"
-    },
-    {
       "description": "One property sets the linux64, macos-arm64 and winx64 MariaDB test binaries, and a version is usable only when all three publish it. Renovate checks each separately and once offered a Windows-only 11.8.6, so the binaries move by hand.",
       "matchPackageNames": [
         "/^ch\\.vorburger\\.mariaDB4j:mariaDB4j-db-/"
