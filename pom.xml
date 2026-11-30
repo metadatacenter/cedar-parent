@@ -218,6 +218,24 @@
          6.2.15. That release and every 6.2 release through 6.2.18 carry a published advisory. Keep
          spring-core and spring-jcl on one release, on the 6.2 line MariaDB4j is built against. -->
     <transitive.spring.version>6.2.19</transitive.spring.version>
+    <!-- neo4j-harness, held at 5.3.0 above, brings four more artifacts to the test classpath at
+         releases with published advisories: Jettison 1.5.1 through neo4j-logging,
+         commons-configuration2 2.8.0 through neo4j-dbms, Shiro 1.10.0 through neo4j-cypher and
+         AssertJ 3.18.1 through test-utils. Each is managed at a fixed release, except that Shiro
+         stays on its 1.x line. Shiro 2.0 moved ByteSource to org.apache.shiro.lang.util, and Neo4j
+         5.3 fails to start its system database against 2.x or 3.x with a NoSuchMethodError. 1.13.0
+         fixes one of Shiro's advisories. The rest wait on the harness, like Neo4j's own. -->
+    <transitive.jettison.version>1.5.7</transitive.jettison.version>
+    <transitive.commons-configuration2.version>2.15.1</transitive.commons-configuration2.version>
+    <transitive.shiro.version>1.13.0</transitive.shiro.version>
+    <transitive.assertj.version>3.27.7</transitive.assertj.version>
+    <!-- The harness also brings Bouncy Castle's jdk15on artifacts and org.lz4:lz4-java. Neither can be
+         fixed in place. Bouncy Castle stopped publishing jdk15on at 1.70, and the LZ4 project moved
+         to at.yawk.lz4, leaving org.lz4:lz4-java 1.8.1 a relocation stub. The managed Neo4j entries
+         below exclude both. The servers already resolve the jdk18on artifacts managed above, and
+         every library that declares the harness declares at.yawk.lz4:lz4-java in place of the old
+         coordinates. -->
+    <transitive.lz4.version>1.14.0</transitive.lz4.version>
   </properties>
   <distributionManagement>
     <snapshotRepository>
@@ -591,6 +609,23 @@
             <groupId>org.eclipse.jetty</groupId>
             <artifactId>jetty-webapp</artifactId>
           </exclusion>
+          <!-- See transitive.lz4.version. -->
+          <exclusion>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcprov-jdk15on</artifactId>
+          </exclusion>
+          <exclusion>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcpkix-jdk15on</artifactId>
+          </exclusion>
+          <exclusion>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcutil-jdk15on</artifactId>
+          </exclusion>
+          <exclusion>
+            <groupId>org.lz4</groupId>
+            <artifactId>lz4-java</artifactId>
+          </exclusion>
         </exclusions>
       </dependency>
       <!-- Test classes use these two directly. They come with the harness, at its version. -->
@@ -598,11 +633,23 @@
         <groupId>org.neo4j</groupId>
         <artifactId>neo4j-configuration</artifactId>
         <version>${org.neo4j.test.neo4j-harness.version}</version>
+        <exclusions>
+          <exclusion>
+            <groupId>org.lz4</groupId>
+            <artifactId>lz4-java</artifactId>
+          </exclusion>
+        </exclusions>
       </dependency>
       <dependency>
         <groupId>org.neo4j</groupId>
         <artifactId>neo4j-graphdb-api</artifactId>
         <version>${org.neo4j.test.neo4j-harness.version}</version>
+        <exclusions>
+          <exclusion>
+            <groupId>org.lz4</groupId>
+            <artifactId>lz4-java</artifactId>
+          </exclusion>
+        </exclusions>
       </dependency>
       <dependency>
         <groupId>org.jspecify</groupId>
@@ -1187,6 +1234,31 @@
         <groupId>org.springframework</groupId>
         <artifactId>spring-jcl</artifactId>
         <version>${transitive.spring.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.codehaus.jettison</groupId>
+        <artifactId>jettison</artifactId>
+        <version>${transitive.jettison.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.commons</groupId>
+        <artifactId>commons-configuration2</artifactId>
+        <version>${transitive.commons-configuration2.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.shiro</groupId>
+        <artifactId>shiro-core</artifactId>
+        <version>${transitive.shiro.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.assertj</groupId>
+        <artifactId>assertj-core</artifactId>
+        <version>${transitive.assertj.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>at.yawk.lz4</groupId>
+        <artifactId>lz4-java</artifactId>
+        <version>${transitive.lz4.version}</version>
       </dependency>
     </dependencies>
   </dependencyManagement>
