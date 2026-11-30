@@ -138,9 +138,11 @@
       "enabled": false
     },
     {
-      "description": "neo4j-harness 5.3.0 is deliberately held for OpenSearch/Lucene test-classpath compatibility.",
+      "description": "neo4j-harness 5.3.0 is deliberately held for OpenSearch/Lucene test-classpath compatibility. neo4j-configuration and neo4j-graphdb-api share its version property, so the hold names them too. Otherwise Renovate raises the property through them.",
       "matchPackageNames": [
-        "org.neo4j.test:neo4j-harness"
+        "org.neo4j.test:neo4j-harness",
+        "org.neo4j:neo4j-configuration",
+        "org.neo4j:neo4j-graphdb-api"
       ],
       "allowedVersions": "<=5.3.0"
     },
