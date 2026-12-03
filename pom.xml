@@ -1499,6 +1499,7 @@
             <outputFormat>JSONANDYAML</outputFormat>
             <prettyPrint>true</prettyPrint>
             <sortOutput>true</sortOutput>
+            <filterClass>org.metadatacenter.util.openapi.NullableEnumSchemaFilter</filterClass>
             <openapiFilePath>${project.build.directory}/generated-swagger/openapi-base.yaml</openapiFilePath>
           </configuration>
           <executions>
