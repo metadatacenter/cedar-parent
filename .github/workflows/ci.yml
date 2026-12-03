@@ -50,7 +50,7 @@ jobs:
         shell: bash
         run: |
           export CEDAR_HOME="${GITHUB_WORKSPACE}/CEDAR"
-          "${CEDAR_HOME}/cedar-development/ops/check_version_pairing.py"
+          "${CEDAR_HOME}/cedar-development/ops/checks/check_version_pairing.py"
 
   test:
     name: Maven verify (Java 17)

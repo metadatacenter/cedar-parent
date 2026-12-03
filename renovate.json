@@ -105,7 +105,7 @@
       "allowedVersions": "<2.0.14"
     },
     {
-      "description": "The OpenSearch client must stay on the locked server's 2.19 line, which ops/check_version_pairing.py enforces. Approve an update only together with a hand edit that sets Lucene and reactor-core to the versions the new OpenSearch POM names.",
+      "description": "The OpenSearch client must stay on the locked server's 2.19 line, which ops/checks/check_version_pairing.py enforces. Approve an update only together with a hand edit that sets Lucene and reactor-core to the versions the new OpenSearch POM names.",
       "matchPackageNames": [
         "/^org\\.opensearch[.:]/"
       ],
