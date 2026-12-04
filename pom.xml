@@ -3,13 +3,13 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>org.metadatacenter</groupId>
   <artifactId>cedar-parent</artifactId>
-  <version>3.0.0</version>
+  <version>3.0.1</version>
   <packaging>pom</packaging>
   <name>CEDAR Parent</name>
   <description>Parent project for all Java-based CEDAR components</description>
   <url>https://github.com/metadatacenter</url>
   <properties>
-    <cedar.version>3.0.0</cedar.version>
+    <cedar.version>3.0.1</cedar.version>
     <dropwizard.version>5.0.2</dropwizard.version>
     <dropwizard.metrics.version>4.2.40</dropwizard.metrics.version>
     <mongodb.version>5.14.0</mongodb.version>
@@ -208,6 +208,9 @@
          silently inert. -->
     <transitive.byte-buddy.version>1.18.17-jdk5</transitive.byte-buddy.version>
     <transitive.commons-compress.version>1.28.0</transitive.commons-compress.version>
+    <!-- Neo4j's test harness brings Snappy through Parquet. 1.1.10.9 fixes the typed-array
+         buffer overflow, unchecked copy ranges and unbounded decompression allocation. -->
+    <transitive.snappy-java.version>1.1.10.9</transitive.snappy-java.version>
     <transitive.angus-activation.version>2.0.3</transitive.angus-activation.version>
     <transitive.asm.version>9.11.1</transitive.asm.version>
     <!-- Bouncy Castle reaches every server through the Keycloak adapter's crypto module, which names
@@ -1171,6 +1174,11 @@
         <groupId>org.apache.commons</groupId>
         <artifactId>commons-compress</artifactId>
         <version>${transitive.commons-compress.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.xerial.snappy</groupId>
+        <artifactId>snappy-java</artifactId>
+        <version>${transitive.snappy-java.version}</version>
       </dependency>
       <dependency>
         <groupId>org.eclipse.angus</groupId>
