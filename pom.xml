@@ -12,10 +12,10 @@
     <cedar.version>3.0.2-SNAPSHOT</cedar.version>
     <dropwizard.version>5.0.2</dropwizard.version>
     <dropwizard.metrics.version>4.2.40</dropwizard.metrics.version>
-    <mongodb.version>5.14.0</mongodb.version>
+    <mongodb.version>5.16.0</mongodb.version>
     <keycloak.version>26.8.2</keycloak.version>
     <keycloak-admin-client.version>26.0.13</keycloak-admin-client.version>
-    <opensearch.version>2.19.7</opensearch.version>
+    <opensearch.version>2.19.8</opensearch.version>
     <org.neo4j.driver.version>5.28.15</org.neo4j.driver.version>
     <!-- 8.4.0 was the last 8.x release. Connector/J 9 supports MySQL 8.0 and later. It proposes
          caching_sha2_password first, and still carries the mysql_native_password client plugin for
@@ -27,7 +27,7 @@
     <titanium-json-ld.version>1.7.0</titanium-json-ld.version>
     <jakarta-json-provider.version>2.0.1</jakarta-json-provider.version>
     <swagger.version>2.2.56</swagger.version>
-    <org.eclipse.jetty.version>12.1.15</org.eclipse.jetty.version>
+    <org.eclipse.jetty.version>12.1.16</org.eclipse.jetty.version>
     <!-- The Jersey BOM import keeps every Jersey module on this one version. It runs ahead of the
          3.1.11 that the Dropwizard 5.0.2 dependency bundle names, within the same 3.1 line. -->
     <org.glassfish.jersey.version>3.1.12</org.glassfish.jersey.version>
@@ -48,7 +48,8 @@
     <commons.text.version>1.15.0</commons.text.version>
     <commons.collections4.version>4.6.0</commons.collections4.version>
     <!-- Patch releases ahead of the Dropwizard 5.0.2 dependency bundle's HttpCore 5.4.2 and
-         HttpClient 5.6.1, on the same minor lines. -->
+         HttpClient 5.6.1, on the same minor lines. HttpCore follows the release HttpClient is
+         built against, so it moves with HttpClient and never ahead of it. -->
     <apache.httpcomponents.core.version>5.4.4</apache.httpcomponents.core.version>
     <apache.httpcomponents.httpclient.version>5.6.5</apache.httpcomponents.httpclient.version>
     <apache.httpcomponents.httpclient-fluent.version>5.6.5</apache.httpcomponents.httpclient-fluent.version>
@@ -70,10 +71,13 @@
     <jakarta.ws.rs-api.version>3.1.0</jakarta.ws.rs-api.version>
     <jakarta.xml.bind-api.version>4.0.5</jakarta.xml.bind-api.version>
     <org.javassist.version>3.33.0-GA</org.javassist.version>
-    <net.sourceforge.owlapi.version>4.5.9</net.sourceforge.owlapi.version>
+    <!-- 4.5.16 is the last OWLAPI release built on Sesame (org.openrdf). 4.5.17 replaced it with
+         RDF4J. The terminology ingest module parses RDF through the Sesame Rio API, so moving
+         past 4.5.16 needs that module ported to RDF4J first. -->
+    <net.sourceforge.owlapi.version>4.5.16</net.sourceforge.owlapi.version>
     <junit.jupiter.version>6.1.3</junit.jupiter.version>
     <org.hamcrest.core.version>3.0</org.hamcrest.core.version>
-    <org.mockito.version>5.24.0</org.mockito.version>
+    <org.mockito.version>5.25.0</org.mockito.version>
     <!-- The embedded backends the backend-free suites run against. neo4j-harness runs the Neo4j
          release that the workstation and production run. Neo4j 5.26 is built against Lucene 9.11,
          and its vector index codec extends Lucene99Codec, which Lucene 9.12 moved to
@@ -121,7 +125,7 @@
     <maven.surefire.plugin.version>3.6.1</maven.surefire.plugin.version>
     <maven.compiler.plugin.version>3.16.0</maven.compiler.plugin.version>
     <maven.dependency.plugin.version>3.11.0</maven.dependency.plugin.version>
-    <maven.exec.plugin.version>3.6.4</maven.exec.plugin.version>
+    <maven.exec.plugin.version>3.8.0</maven.exec.plugin.version>
     <maven.assembly.plugin.version>3.8.0</maven.assembly.plugin.version>
     <maven.resources.plugin.version>3.5.0</maven.resources.plugin.version>
     <maven.install.plugin.version>3.2.0</maven.install.plugin.version>
@@ -161,11 +165,11 @@
          cedar.shade.main.class to its application class. -->
     <cedar.shade.phase>none</cedar.shade.phase>
     <maven.deploy.plugin.version>3.2.0</maven.deploy.plugin.version>
-    <maven.versions.plugin.version>2.23.0</maven.versions.plugin.version>
+    <maven.versions.plugin.version>2.26.0</maven.versions.plugin.version>
     <maven.clean.plugin.version>3.5.0</maven.clean.plugin.version>
     <maven.site.plugin.version>3.22.0</maven.site.plugin.version>
-    <jaxb2.maven.plugin.version>4.2.0</jaxb2.maven.plugin.version>
-    <spotless.maven.plugin.version>3.11.0</spotless.maven.plugin.version>
+    <jaxb2.maven.plugin.version>4.3.1</jaxb2.maven.plugin.version>
+    <spotless.maven.plugin.version>3.12.0</spotless.maven.plugin.version>
     <!-- Error Prone 2.42.0 is the last release that runs on JDK 17 (2.43+ requires JDK 21+ to
          execute javac, even when targeting release 17). Used only by the opt-in error-prone and
          nullaway profiles below, never in the ordinary build. -->
@@ -184,7 +188,7 @@
          than one version across the build before it was managed here, meaning the choice fell to
          whichever upstream pom happened to sit nearest. Managed so that an upstream release cannot
          move a shipped artifact on its own. -->
-    <transitive.netty.version>4.1.140.Final</transitive.netty.version>
+    <transitive.netty.version>4.1.141.Final</transitive.netty.version>
     <!-- Lucene and reactor-core carry the versions that the OpenSearch POM at opensearch.version
          names. Move them with opensearch.version and never alone. OpenSearch is built against one
          Lucene, and a newer reactor-core runs ahead of what its client was tested with. -->
@@ -192,7 +196,7 @@
     <transitive.hk2-locator.version>3.0.6</transitive.hk2-locator.version>
     <transitive.caffeine.version>3.3.1</transitive.caffeine.version>
     <transitive.classmate.version>1.8.0</transitive.classmate.version>
-    <transitive.zstd-jni.version>1.5.7-25</transitive.zstd-jni.version>
+    <transitive.zstd-jni.version>1.5.7-29</transitive.zstd-jni.version>
     <transitive.error-prone-annotations.version>2.53.0</transitive.error-prone-annotations.version>
     <!-- protobuf-java reaches the estate through Connector/J, which names 4.31.1, and through the
          OpenSearch server jar, which names 3.25.5. CEDAR calls neither of the features that use it,
@@ -208,15 +212,15 @@
     <transitive.reactor-core.version>3.7.19</transitive.reactor-core.version>
     <transitive.jakarta-activation-api.version>2.1.4</transitive.jakarta-activation-api.version>
     <transitive.jakarta-inject-api.version>2.0.1.MR</transitive.jakarta-inject-api.version>
-    <!-- Mockito 5.24.0 declares Byte Buddy 1.17.7, close enough to the 1.18.8-jdk5 selected by
-         dropwizard-hibernate to share one tested implementation. Keep the core and agent
-         together: Mockito's inline mock maker uses both, and a mismatch can leave stubbing
-         silently inert. -->
+    <!-- Mockito 5.25.0 declares Byte Buddy 1.18.17, the release pinned here, and
+         dropwizard-hibernate selects the 1.18 line too, so one tested implementation serves both.
+         Keep the core and agent together: Mockito's inline mock maker uses both, and a mismatch
+         can leave stubbing silently inert. -->
     <transitive.byte-buddy.version>1.18.17-jdk5</transitive.byte-buddy.version>
     <transitive.commons-compress.version>1.28.0</transitive.commons-compress.version>
-    <!-- Neo4j's test harness brings Snappy through Parquet. 1.1.10.9 fixes the typed-array
+    <!-- Neo4j's test harness brings Snappy through Parquet. Releases from 1.1.10.9 fix the typed-array
          buffer overflow, unchecked copy ranges and unbounded decompression allocation. -->
-    <transitive.snappy-java.version>1.1.10.9</transitive.snappy-java.version>
+    <transitive.snappy-java.version>1.1.10.12</transitive.snappy-java.version>
     <transitive.angus-activation.version>2.0.3</transitive.angus-activation.version>
     <transitive.asm.version>9.11.1</transitive.asm.version>
     <!-- Bouncy Castle reaches every server through the Keycloak adapter's crypto module, which names
@@ -235,9 +239,9 @@
          AssertJ through test-utils. The 5.3 harness named releases of all four with published
          advisories, so each is managed at a fixed release. Shiro stays on the 3.x line Neo4j 5.26 is
          built against. -->
-    <transitive.jettison.version>1.5.7</transitive.jettison.version>
+    <transitive.jettison.version>1.5.8</transitive.jettison.version>
     <transitive.commons-configuration2.version>2.15.1</transitive.commons-configuration2.version>
-    <transitive.shiro.version>3.0.0</transitive.shiro.version>
+    <transitive.shiro.version>3.0.2</transitive.shiro.version>
     <transitive.assertj.version>3.27.7</transitive.assertj.version>
   </properties>
   <distributionManagement>
