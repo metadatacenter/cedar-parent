@@ -166,6 +166,10 @@
     <maven.site.plugin.version>3.22.0</maven.site.plugin.version>
     <jaxb2.maven.plugin.version>4.2.0</jaxb2.maven.plugin.version>
     <spotless.maven.plugin.version>3.11.0</spotless.maven.plugin.version>
+    <!-- Error Prone 2.42.0 is the last release that runs on JDK 17 (2.43+ requires JDK 21+ to
+         execute javac, even when targeting release 17). Used only by the opt-in error-prone
+         profile below, never in the ordinary build. -->
+    <error.prone.version>2.42.0</error.prone.version>
     <maven.jar.plugin.version>3.5.1</maven.jar.plugin.version>
     <maven.source.plugin.version>3.4.0</maven.source.plugin.version>
     <maven.central-publishing.plugin.version>0.12.0</maven.central-publishing.plugin.version>
@@ -1863,6 +1867,52 @@
           </dependency>
         </dependencies>
       </dependencyManagement>
+    </profile>
+    <profile>
+      <!-- Opt-in static analysis through javac (-Perror-prone). Runs Error Prone with high-noise
+           style checks disabled and reports findings as warnings so any repository can be audited
+           with `./mvnw -Perror-prone test-compile` without modifying its POM or adding
+           .mvn/jvm.config. Generated sources (such as xjc output in cedar-cadsr-tools) are
+           excluded. -->
+      <id>error-prone</id>
+      <activation>
+        <activeByDefault>false</activeByDefault>
+      </activation>
+      <build>
+        <pluginManagement>
+          <plugins>
+            <plugin>
+              <groupId>org.apache.maven.plugins</groupId>
+              <artifactId>maven-compiler-plugin</artifactId>
+              <configuration>
+                <fork>true</fork>
+                <compilerArgs>
+                  <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED</arg>
+                  <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED</arg>
+                  <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.main=ALL-UNNAMED</arg>
+                  <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.model=ALL-UNNAMED</arg>
+                  <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.parser=ALL-UNNAMED</arg>
+                  <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.processing=ALL-UNNAMED</arg>
+                  <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED</arg>
+                  <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED</arg>
+                  <arg>-J--add-opens=jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED</arg>
+                  <arg>-J--add-opens=jdk.compiler/com.sun.tools.javac.comp=ALL-UNNAMED</arg>
+                  <arg>-XDcompilePolicy=simple</arg>
+                  <arg>--should-stop=ifError=FLOW</arg>
+                  <arg>-Xplugin:ErrorProne -XepAllErrorsAsWarnings -XepIgnoreUnknownCheckNames -XepExcludedPaths:.*/target/generated-sources/.* -Xep:MissingOverride:OFF -Xep:NonApiType:OFF -Xep:AddressSelection:OFF -Xep:EmptyBlockTag:OFF -Xep:OperatorPrecedence:OFF -Xep:PatternMatchingInstanceof:OFF -Xep:StringSplitter:OFF -Xep:JavaTimeDefaultTimeZone:OFF -Xep:NotJavadoc:OFF -Xep:MissingSummary:OFF -Xep:StringCaseLocaleUsage:OFF -Xep:SameNameButDifferent:OFF -Xep:StringConcatToTextBlock:OFF -Xep:UnnecessaryParentheses:OFF -Xep:StatementSwitchToExpressionSwitch:OFF -Xep:EffectivelyPrivate:OFF -Xep:VariableNameSameAsType:OFF -Xep:InvalidBlockTag:OFF -Xep:LoopOverCharArray:OFF -Xep:NonCanonicalType:OFF -Xep:ImmutableEnumChecker:OFF</arg>
+                </compilerArgs>
+                <annotationProcessorPaths>
+                  <path>
+                    <groupId>com.google.errorprone</groupId>
+                    <artifactId>error_prone_core</artifactId>
+                    <version>${error.prone.version}</version>
+                  </path>
+                </annotationProcessorPaths>
+              </configuration>
+            </plugin>
+          </plugins>
+        </pluginManagement>
+      </build>
     </profile>
     <profile>
       <id>maven-central-release</id>
