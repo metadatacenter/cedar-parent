@@ -89,18 +89,13 @@
          These suites therefore provide backend-free command and queue coverage, not deployed
          Redis 7.2.7 parity. Those semantics require the real-stack smoke until the helper is
          isolated or replaced. Flapdoodle and MariaDB4j provide the Mongo and MariaDB
-         test engines. Flapdoodle was held at 4.22.0 while the suites ran MongoDB 5.0, which later
-         releases cannot resolve for macOS on ARM. The suites now run 8.0, which every release
-         resolves, so the hold no longer applies. Its operating-system detection, de.flapdoodle.os,
-         is held separately at 1.11.1. The 1.10.0 that 4.22.0 brings does not recognize Ubuntu
-         26.04, the release GitHub's ubuntu-latest runners now provide, so it resolves no package
-         there and every suite that starts the embedded store fails in CI. 1.11.1 recognizes it.
-         Raising Flapdoodle should let this override go. -->
+         test engines. Flapdoodle resolves a MongoDB package through its operating-system detection,
+         de.flapdoodle.os, which it brings at a version that recognizes Ubuntu 26.04, the release
+         GitHub's ubuntu-latest runners provide. -->
     <com.github.codemonstur.embedded-redis.version>1.4.4</com.github.codemonstur.embedded-redis.version>
     <ch.vorburger.mariadb4j.version>3.3.1</ch.vorburger.mariadb4j.version>
     <ch.vorburger.mariadb4j.db.version>11.4.5</ch.vorburger.mariadb4j.db.version>
-    <de.flapdoodle.embed.mongo.version>4.22.0</de.flapdoodle.embed.mongo.version>
-    <de.flapdoodle.os.version>1.11.1</de.flapdoodle.os.version>
+    <de.flapdoodle.embed.mongo.version>5.0.0</de.flapdoodle.embed.mongo.version>
     <org.neo4j.test.neo4j-harness.version>5.26.32</org.neo4j.test.neo4j-harness.version>
     <org.jspecify.version>1.0.1</org.jspecify.version>
     <!-- JAXB implementation jars use jakarta.xml.bind despite their com.sun.xml.bind group.
@@ -601,11 +596,6 @@
         <groupId>de.flapdoodle.embed</groupId>
         <artifactId>de.flapdoodle.embed.mongo</artifactId>
         <version>${de.flapdoodle.embed.mongo.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>de.flapdoodle</groupId>
-        <artifactId>de.flapdoodle.os</artifactId>
-        <version>${de.flapdoodle.os.version}</version>
       </dependency>
       <dependency>
         <groupId>org.neo4j.test</groupId>
