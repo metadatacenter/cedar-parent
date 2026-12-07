@@ -206,8 +206,8 @@
     <transitive.protobuf-java.version>4.31.1</transitive.protobuf-java.version>
     <transitive.istack-commons-runtime.version>4.2.0</transitive.istack-commons-runtime.version>
     <transitive.commons-logging.version>1.4.0</transitive.commons-logging.version>
-    <!-- commons-validator names 1.11.0. The Shiro 1.x that neo4j-harness 5.3 brought named 1.9.4,
-         so a test classpath with that harness and no commons-validator resolved the older release. -->
+    <!-- commons-validator names 1.11.0. Managing it here keeps any other route to commons-beanutils
+         on the same release. -->
     <transitive.commons-beanutils.version>1.11.0</transitive.commons-beanutils.version>
     <transitive.reactor-core.version>3.7.19</transitive.reactor-core.version>
     <transitive.jakarta-activation-api.version>2.1.4</transitive.jakarta-activation-api.version>
@@ -236,9 +236,10 @@
     <transitive.spring.version>6.2.19</transitive.spring.version>
     <!-- neo4j-harness brings four more artifacts to the test classpath: Jettison through
          neo4j-logging, commons-configuration2 through neo4j-dbms, Shiro through neo4j-security and
-         AssertJ through test-utils. The 5.3 harness named releases of all four with published
-         advisories, so each is managed at a fixed release. Shiro stays on the 3.x line Neo4j 5.26 is
-         built against. -->
+         AssertJ through test-utils. Each is managed at a fixed release, so a harness update cannot
+         move it unreviewed. Harness 5.26.32 names Jettison 1.5.4 and Shiro 3.0.0, both raised here to
+         later patch releases, and commons-configuration2 and AssertJ at the releases managed. Shiro
+         stays on the 3.x line Neo4j 5.26 is built against. -->
     <transitive.jettison.version>1.5.8</transitive.jettison.version>
     <transitive.commons-configuration2.version>2.15.1</transitive.commons-configuration2.version>
     <transitive.shiro.version>3.0.2</transitive.shiro.version>
@@ -351,9 +352,9 @@
         <type>pom</type>
         <scope>import</scope>
       </dependency>
-      <!-- Upgrade every Log4j artifact together. Managing only log4j-api and log4j-core left the
-           log4j-layout-template-json that neo4j-harness 5.3 brought at 2.19.0, a release with a
-           published advisory, beside a 2.26 core. -->
+      <!-- Upgrade every Log4j artifact together. Managing only log4j-api and log4j-core would leave
+           log4j-layout-template-json, which neo4j-harness brings through neo4j-logging, at the
+           release the harness names rather than beside the managed core. -->
       <dependency>
         <groupId>org.apache.logging.log4j</groupId>
         <artifactId>log4j-bom</artifactId>
@@ -363,9 +364,10 @@
       </dependency>
       <!--
         Aligns every io.netty artifact, the platform-classified epoll and kqueue natives included.
-        Managing only the core modules left those natives at the 4.1.84 that neo4j-harness 5.3
-        declared, under 4.1.115 classes that call a JNI symbol the older library lacks; on Linux the embedded
-        Neo4j then terminated Bolt connections while writing a result.
+        Managing only the core modules would leave those natives at the release neo4j-harness
+        declares, 4.1.138 for 5.26.32, under newer classes. A native library older than its classes
+        can lack a JNI symbol they call. On Linux, that once made the embedded Neo4j terminate Bolt
+        connections while writing a result.
       -->
       <dependency>
         <groupId>io.netty</groupId>
