@@ -3,19 +3,19 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>org.metadatacenter</groupId>
   <artifactId>cedar-parent</artifactId>
-  <version>3.0.1</version>
+  <version>3.0.2</version>
   <packaging>pom</packaging>
   <name>CEDAR Parent</name>
   <description>Parent project for all Java-based CEDAR components</description>
   <url>https://github.com/metadatacenter</url>
   <properties>
-    <cedar.version>3.0.1</cedar.version>
+    <cedar.version>3.0.2</cedar.version>
     <dropwizard.version>5.0.2</dropwizard.version>
     <dropwizard.metrics.version>4.2.40</dropwizard.metrics.version>
-    <mongodb.version>5.14.0</mongodb.version>
+    <mongodb.version>5.16.0</mongodb.version>
     <keycloak.version>26.8.2</keycloak.version>
     <keycloak-admin-client.version>26.0.13</keycloak-admin-client.version>
-    <opensearch.version>2.19.7</opensearch.version>
+    <opensearch.version>2.19.8</opensearch.version>
     <org.neo4j.driver.version>5.28.15</org.neo4j.driver.version>
     <!-- 8.4.0 was the last 8.x release. Connector/J 9 supports MySQL 8.0 and later. It proposes
          caching_sha2_password first, and still carries the mysql_native_password client plugin for
@@ -27,7 +27,7 @@
     <titanium-json-ld.version>1.7.0</titanium-json-ld.version>
     <jakarta-json-provider.version>2.0.1</jakarta-json-provider.version>
     <swagger.version>2.2.56</swagger.version>
-    <org.eclipse.jetty.version>12.1.15</org.eclipse.jetty.version>
+    <org.eclipse.jetty.version>12.1.16</org.eclipse.jetty.version>
     <!-- The Jersey BOM import keeps every Jersey module on this one version. It runs ahead of the
          3.1.11 that the Dropwizard 5.0.2 dependency bundle names, within the same 3.1 line. -->
     <org.glassfish.jersey.version>3.1.12</org.glassfish.jersey.version>
@@ -48,7 +48,8 @@
     <commons.text.version>1.15.0</commons.text.version>
     <commons.collections4.version>4.6.0</commons.collections4.version>
     <!-- Patch releases ahead of the Dropwizard 5.0.2 dependency bundle's HttpCore 5.4.2 and
-         HttpClient 5.6.1, on the same minor lines. -->
+         HttpClient 5.6.1, on the same minor lines. HttpCore follows the release HttpClient is
+         built against, so it moves with HttpClient and never ahead of it. -->
     <apache.httpcomponents.core.version>5.4.4</apache.httpcomponents.core.version>
     <apache.httpcomponents.httpclient.version>5.6.5</apache.httpcomponents.httpclient.version>
     <apache.httpcomponents.httpclient-fluent.version>5.6.5</apache.httpcomponents.httpclient-fluent.version>
@@ -70,10 +71,13 @@
     <jakarta.ws.rs-api.version>3.1.0</jakarta.ws.rs-api.version>
     <jakarta.xml.bind-api.version>4.0.5</jakarta.xml.bind-api.version>
     <org.javassist.version>3.33.0-GA</org.javassist.version>
-    <net.sourceforge.owlapi.version>4.5.9</net.sourceforge.owlapi.version>
+    <!-- 4.5.16 is the last OWLAPI release built on Sesame (org.openrdf). 4.5.17 replaced it with
+         RDF4J. The terminology ingest module parses RDF through the Sesame Rio API, so moving
+         past 4.5.16 needs that module ported to RDF4J first. -->
+    <net.sourceforge.owlapi.version>4.5.16</net.sourceforge.owlapi.version>
     <junit.jupiter.version>6.1.3</junit.jupiter.version>
     <org.hamcrest.core.version>3.0</org.hamcrest.core.version>
-    <org.mockito.version>5.24.0</org.mockito.version>
+    <org.mockito.version>5.25.0</org.mockito.version>
     <!-- The embedded backends the backend-free suites run against. neo4j-harness runs the Neo4j
          release that the workstation and production run. Neo4j 5.26 is built against Lucene 9.11,
          and its vector index codec extends Lucene99Codec, which Lucene 9.12 moved to
@@ -85,18 +89,13 @@
          These suites therefore provide backend-free command and queue coverage, not deployed
          Redis 7.2.7 parity. Those semantics require the real-stack smoke until the helper is
          isolated or replaced. Flapdoodle and MariaDB4j provide the Mongo and MariaDB
-         test engines. Flapdoodle was held at 4.22.0 while the suites ran MongoDB 5.0, which later
-         releases cannot resolve for macOS on ARM. The suites now run 8.0, which every release
-         resolves, so the hold no longer applies. Its operating-system detection, de.flapdoodle.os,
-         is held separately at 1.11.1. The 1.10.0 that 4.22.0 brings does not recognize Ubuntu
-         26.04, the release GitHub's ubuntu-latest runners now provide, so it resolves no package
-         there and every suite that starts the embedded store fails in CI. 1.11.1 recognizes it.
-         Raising Flapdoodle should let this override go. -->
+         test engines. Flapdoodle resolves a MongoDB package through its operating-system detection,
+         de.flapdoodle.os, which it brings at a version that recognizes Ubuntu 26.04, the release
+         GitHub's ubuntu-latest runners provide. -->
     <com.github.codemonstur.embedded-redis.version>1.4.4</com.github.codemonstur.embedded-redis.version>
     <ch.vorburger.mariadb4j.version>3.3.1</ch.vorburger.mariadb4j.version>
     <ch.vorburger.mariadb4j.db.version>11.4.5</ch.vorburger.mariadb4j.db.version>
-    <de.flapdoodle.embed.mongo.version>4.22.0</de.flapdoodle.embed.mongo.version>
-    <de.flapdoodle.os.version>1.11.1</de.flapdoodle.os.version>
+    <de.flapdoodle.embed.mongo.version>5.0.0</de.flapdoodle.embed.mongo.version>
     <org.neo4j.test.neo4j-harness.version>5.26.32</org.neo4j.test.neo4j-harness.version>
     <org.jspecify.version>1.0.1</org.jspecify.version>
     <!-- JAXB implementation jars use jakarta.xml.bind despite their com.sun.xml.bind group.
@@ -121,7 +120,7 @@
     <maven.surefire.plugin.version>3.6.1</maven.surefire.plugin.version>
     <maven.compiler.plugin.version>3.16.0</maven.compiler.plugin.version>
     <maven.dependency.plugin.version>3.11.0</maven.dependency.plugin.version>
-    <maven.exec.plugin.version>3.6.4</maven.exec.plugin.version>
+    <maven.exec.plugin.version>3.8.0</maven.exec.plugin.version>
     <maven.assembly.plugin.version>3.8.0</maven.assembly.plugin.version>
     <maven.resources.plugin.version>3.5.0</maven.resources.plugin.version>
     <maven.install.plugin.version>3.2.0</maven.install.plugin.version>
@@ -161,11 +160,17 @@
          cedar.shade.main.class to its application class. -->
     <cedar.shade.phase>none</cedar.shade.phase>
     <maven.deploy.plugin.version>3.2.0</maven.deploy.plugin.version>
-    <maven.versions.plugin.version>2.23.0</maven.versions.plugin.version>
+    <maven.versions.plugin.version>2.26.0</maven.versions.plugin.version>
     <maven.clean.plugin.version>3.5.0</maven.clean.plugin.version>
     <maven.site.plugin.version>3.22.0</maven.site.plugin.version>
-    <jaxb2.maven.plugin.version>4.2.0</jaxb2.maven.plugin.version>
-    <spotless.maven.plugin.version>3.11.0</spotless.maven.plugin.version>
+    <jaxb2.maven.plugin.version>4.3.1</jaxb2.maven.plugin.version>
+    <spotless.maven.plugin.version>3.12.0</spotless.maven.plugin.version>
+    <!-- Error Prone 2.42.0 is the last release that runs on JDK 17 (2.43+ requires JDK 21+ to
+         execute javac, even when targeting release 17). Used only by the opt-in error-prone and
+         nullaway profiles below, never in the ordinary build. -->
+    <error.prone.version>2.42.0</error.prone.version>
+    <nullaway.version>0.14.4</nullaway.version>
+    <nullaway.annotated.packages>org.metadatacenter.model.validation</nullaway.annotated.packages>
     <maven.jar.plugin.version>3.5.1</maven.jar.plugin.version>
     <maven.source.plugin.version>3.4.0</maven.source.plugin.version>
     <maven.central-publishing.plugin.version>0.12.0</maven.central-publishing.plugin.version>
@@ -178,7 +183,7 @@
          than one version across the build before it was managed here, meaning the choice fell to
          whichever upstream pom happened to sit nearest. Managed so that an upstream release cannot
          move a shipped artifact on its own. -->
-    <transitive.netty.version>4.1.140.Final</transitive.netty.version>
+    <transitive.netty.version>4.1.141.Final</transitive.netty.version>
     <!-- Lucene and reactor-core carry the versions that the OpenSearch POM at opensearch.version
          names. Move them with opensearch.version and never alone. OpenSearch is built against one
          Lucene, and a newer reactor-core runs ahead of what its client was tested with. -->
@@ -186,7 +191,7 @@
     <transitive.hk2-locator.version>3.0.6</transitive.hk2-locator.version>
     <transitive.caffeine.version>3.3.1</transitive.caffeine.version>
     <transitive.classmate.version>1.8.0</transitive.classmate.version>
-    <transitive.zstd-jni.version>1.5.7-25</transitive.zstd-jni.version>
+    <transitive.zstd-jni.version>1.5.7-29</transitive.zstd-jni.version>
     <transitive.error-prone-annotations.version>2.53.0</transitive.error-prone-annotations.version>
     <!-- protobuf-java reaches the estate through Connector/J, which names 4.31.1, and through the
          OpenSearch server jar, which names 3.25.5. CEDAR calls neither of the features that use it,
@@ -196,21 +201,21 @@
     <transitive.protobuf-java.version>4.31.1</transitive.protobuf-java.version>
     <transitive.istack-commons-runtime.version>4.2.0</transitive.istack-commons-runtime.version>
     <transitive.commons-logging.version>1.4.0</transitive.commons-logging.version>
-    <!-- commons-validator names 1.11.0. The Shiro 1.x that neo4j-harness 5.3 brought named 1.9.4,
-         so a test classpath with that harness and no commons-validator resolved the older release. -->
+    <!-- commons-validator names 1.11.0. Managing it here keeps any other route to commons-beanutils
+         on the same release. -->
     <transitive.commons-beanutils.version>1.11.0</transitive.commons-beanutils.version>
     <transitive.reactor-core.version>3.7.19</transitive.reactor-core.version>
     <transitive.jakarta-activation-api.version>2.1.4</transitive.jakarta-activation-api.version>
     <transitive.jakarta-inject-api.version>2.0.1.MR</transitive.jakarta-inject-api.version>
-    <!-- Mockito 5.24.0 declares Byte Buddy 1.17.7, close enough to the 1.18.8-jdk5 selected by
-         dropwizard-hibernate to share one tested implementation. Keep the core and agent
-         together: Mockito's inline mock maker uses both, and a mismatch can leave stubbing
-         silently inert. -->
+    <!-- Mockito 5.25.0 declares Byte Buddy 1.18.17, the release pinned here, and
+         dropwizard-hibernate selects the 1.18 line too, so one tested implementation serves both.
+         Keep the core and agent together: Mockito's inline mock maker uses both, and a mismatch
+         can leave stubbing silently inert. -->
     <transitive.byte-buddy.version>1.18.17-jdk5</transitive.byte-buddy.version>
     <transitive.commons-compress.version>1.28.0</transitive.commons-compress.version>
-    <!-- Neo4j's test harness brings Snappy through Parquet. 1.1.10.9 fixes the typed-array
+    <!-- Neo4j's test harness brings Snappy through Parquet. Releases from 1.1.10.9 fix the typed-array
          buffer overflow, unchecked copy ranges and unbounded decompression allocation. -->
-    <transitive.snappy-java.version>1.1.10.9</transitive.snappy-java.version>
+    <transitive.snappy-java.version>1.1.10.12</transitive.snappy-java.version>
     <transitive.angus-activation.version>2.0.3</transitive.angus-activation.version>
     <transitive.asm.version>9.11.1</transitive.asm.version>
     <!-- Bouncy Castle reaches every server through the Keycloak adapter's crypto module, which names
@@ -226,12 +231,13 @@
     <transitive.spring.version>6.2.19</transitive.spring.version>
     <!-- neo4j-harness brings four more artifacts to the test classpath: Jettison through
          neo4j-logging, commons-configuration2 through neo4j-dbms, Shiro through neo4j-security and
-         AssertJ through test-utils. The 5.3 harness named releases of all four with published
-         advisories, so each is managed at a fixed release. Shiro stays on the 3.x line Neo4j 5.26 is
-         built against. -->
-    <transitive.jettison.version>1.5.7</transitive.jettison.version>
+         AssertJ through test-utils. Each is managed at a fixed release, so a harness update cannot
+         move it unreviewed. Harness 5.26.32 names Jettison 1.5.4 and Shiro 3.0.0, both raised here to
+         later patch releases, and commons-configuration2 and AssertJ at the releases managed. Shiro
+         stays on the 3.x line Neo4j 5.26 is built against. -->
+    <transitive.jettison.version>1.5.8</transitive.jettison.version>
     <transitive.commons-configuration2.version>2.15.1</transitive.commons-configuration2.version>
-    <transitive.shiro.version>3.0.0</transitive.shiro.version>
+    <transitive.shiro.version>3.0.2</transitive.shiro.version>
     <transitive.assertj.version>3.27.7</transitive.assertj.version>
   </properties>
   <distributionManagement>
@@ -341,9 +347,9 @@
         <type>pom</type>
         <scope>import</scope>
       </dependency>
-      <!-- Upgrade every Log4j artifact together. Managing only log4j-api and log4j-core left the
-           log4j-layout-template-json that neo4j-harness 5.3 brought at 2.19.0, a release with a
-           published advisory, beside a 2.26 core. -->
+      <!-- Upgrade every Log4j artifact together. Managing only log4j-api and log4j-core would leave
+           log4j-layout-template-json, which neo4j-harness brings through neo4j-logging, at the
+           release the harness names rather than beside the managed core. -->
       <dependency>
         <groupId>org.apache.logging.log4j</groupId>
         <artifactId>log4j-bom</artifactId>
@@ -353,9 +359,10 @@
       </dependency>
       <!--
         Aligns every io.netty artifact, the platform-classified epoll and kqueue natives included.
-        Managing only the core modules left those natives at the 4.1.84 that neo4j-harness 5.3
-        declared, under 4.1.115 classes that call a JNI symbol the older library lacks; on Linux the embedded
-        Neo4j then terminated Bolt connections while writing a result.
+        Managing only the core modules would leave those natives at the release neo4j-harness
+        declares, 4.1.138 for 5.26.32, under newer classes. A native library older than its classes
+        can lack a JNI symbol they call. On Linux, that once made the embedded Neo4j terminate Bolt
+        connections while writing a result.
       -->
       <dependency>
         <groupId>io.netty</groupId>
@@ -589,11 +596,6 @@
         <groupId>de.flapdoodle.embed</groupId>
         <artifactId>de.flapdoodle.embed.mongo</artifactId>
         <version>${de.flapdoodle.embed.mongo.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>de.flapdoodle</groupId>
-        <artifactId>de.flapdoodle.os</artifactId>
-        <version>${de.flapdoodle.os.version}</version>
       </dependency>
       <dependency>
         <groupId>org.neo4j.test</groupId>
@@ -1863,6 +1865,101 @@
           </dependency>
         </dependencies>
       </dependencyManagement>
+    </profile>
+    <profile>
+      <!-- Opt-in static analysis through javac (-Perror-prone). Runs Error Prone with high-noise
+           style checks disabled and reports findings as warnings so any repository can be audited
+           with `./mvnw -Perror-prone test-compile` without modifying its POM or adding
+           .mvn/jvm.config. Generated sources (such as xjc output in cedar-cadsr-tools) are
+           excluded. -->
+      <id>error-prone</id>
+      <activation>
+        <activeByDefault>false</activeByDefault>
+      </activation>
+      <build>
+        <pluginManagement>
+          <plugins>
+            <plugin>
+              <groupId>org.apache.maven.plugins</groupId>
+              <artifactId>maven-compiler-plugin</artifactId>
+              <configuration>
+                <fork>true</fork>
+                <compilerArgs>
+                  <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED</arg>
+                  <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED</arg>
+                  <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.main=ALL-UNNAMED</arg>
+                  <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.model=ALL-UNNAMED</arg>
+                  <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.parser=ALL-UNNAMED</arg>
+                  <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.processing=ALL-UNNAMED</arg>
+                  <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED</arg>
+                  <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED</arg>
+                  <arg>-J--add-opens=jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED</arg>
+                  <arg>-J--add-opens=jdk.compiler/com.sun.tools.javac.comp=ALL-UNNAMED</arg>
+                  <arg>-XDcompilePolicy=simple</arg>
+                  <arg>--should-stop=ifError=FLOW</arg>
+                  <arg>-Xplugin:ErrorProne -XepAllErrorsAsWarnings -XepIgnoreUnknownCheckNames -XepExcludedPaths:.*/target/generated-sources/.* -Xep:MissingOverride:OFF -Xep:NonApiType:OFF -Xep:AddressSelection:OFF -Xep:EmptyBlockTag:OFF -Xep:OperatorPrecedence:OFF -Xep:PatternMatchingInstanceof:OFF -Xep:StringSplitter:OFF -Xep:JavaTimeDefaultTimeZone:OFF -Xep:NotJavadoc:OFF -Xep:MissingSummary:OFF -Xep:StringCaseLocaleUsage:OFF -Xep:SameNameButDifferent:OFF -Xep:StringConcatToTextBlock:OFF -Xep:UnnecessaryParentheses:OFF -Xep:StatementSwitchToExpressionSwitch:OFF -Xep:EffectivelyPrivate:OFF -Xep:VariableNameSameAsType:OFF -Xep:InvalidBlockTag:OFF -Xep:LoopOverCharArray:OFF -Xep:NonCanonicalType:OFF -Xep:ImmutableEnumChecker:OFF</arg>
+                </compilerArgs>
+                <annotationProcessorPaths>
+                  <path>
+                    <groupId>com.google.errorprone</groupId>
+                    <artifactId>error_prone_core</artifactId>
+                    <version>${error.prone.version}</version>
+                  </path>
+                </annotationProcessorPaths>
+              </configuration>
+            </plugin>
+          </plugins>
+        </pluginManagement>
+      </build>
+    </profile>
+    <profile>
+      <!-- Opt-in compile-time null-safety analysis through NullAway (-Pnullaway). Fails the build
+           on nullability violations in packages listed by nullaway.annotated.packages (override
+           with -Dnullaway.annotated.packages=...). -->
+      <id>nullaway</id>
+      <activation>
+        <activeByDefault>false</activeByDefault>
+      </activation>
+      <build>
+        <pluginManagement>
+          <plugins>
+            <plugin>
+              <groupId>org.apache.maven.plugins</groupId>
+              <artifactId>maven-compiler-plugin</artifactId>
+              <configuration>
+                <fork>true</fork>
+                <compilerArgs>
+                  <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED</arg>
+                  <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED</arg>
+                  <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.main=ALL-UNNAMED</arg>
+                  <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.model=ALL-UNNAMED</arg>
+                  <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.parser=ALL-UNNAMED</arg>
+                  <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.processing=ALL-UNNAMED</arg>
+                  <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED</arg>
+                  <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED</arg>
+                  <arg>-J--add-opens=jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED</arg>
+                  <arg>-J--add-opens=jdk.compiler/com.sun.tools.javac.comp=ALL-UNNAMED</arg>
+                  <arg>-XDcompilePolicy=simple</arg>
+                  <arg>--should-stop=ifError=FLOW</arg>
+                  <arg>-Xplugin:ErrorProne -XepDisableAllChecks -Xep:NullAway:ERROR -XepOpt:NullAway:AnnotatedPackages=${nullaway.annotated.packages} -XepExcludedPaths:.*/target/generated-sources/.*</arg>
+                </compilerArgs>
+                <annotationProcessorPaths>
+                  <path>
+                    <groupId>com.google.errorprone</groupId>
+                    <artifactId>error_prone_core</artifactId>
+                    <version>${error.prone.version}</version>
+                  </path>
+                  <path>
+                    <groupId>com.uber.nullaway</groupId>
+                    <artifactId>nullaway</artifactId>
+                    <version>${nullaway.version}</version>
+                  </path>
+                </annotationProcessorPaths>
+              </configuration>
+            </plugin>
+          </plugins>
+        </pluginManagement>
+      </build>
     </profile>
     <profile>
       <id>maven-central-release</id>
