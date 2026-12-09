@@ -34,7 +34,7 @@
     <!-- The Jackson BOM import keeps every Jackson artifact on this one version. It runs ahead of
          the 2.21.4 that the Dropwizard 5.0.2 dependency bundle names, within the same 2.x line. -->
     <jackson.core.version>2.23.0</jackson.core.version>
-    <networknt.json.schema.validator.version>1.5.9</networknt.json.schema.validator.version>
+    <networknt.json.schema.validator.version>3.0.9</networknt.json.schema.validator.version>
     <rhino.version>1.9.2</rhino.version>
     <!-- RESTEasy serves the Keycloak admin client in every server and the admin tool. The Keycloak
          event listener does not resolve these managed artifacts. It compiles against the RESTEasy
