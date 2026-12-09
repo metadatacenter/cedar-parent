@@ -1915,7 +1915,11 @@
     <profile>
       <!-- Opt-in compile-time null-safety analysis through NullAway (-Pnullaway). Fails the build
            on nullability violations in packages listed by nullaway.annotated.packages (override
-           with -Dnullaway.annotated.packages=...). -->
+           with -Dnullaway.annotated.packages=...). A field that bean validation requires, with
+           @NotNull, @NotEmpty or @NotBlank, is taken as set: a request body reaches its resource
+           only after @Valid has refused one without it. So is a field JAX-RS injects with @Context,
+           which it sets before any resource method runs. The compiler reports every violation, not only
+           its default first hundred. -->
       <id>nullaway</id>
       <activation>
         <activeByDefault>false</activeByDefault>
@@ -1941,7 +1945,9 @@
                   <arg>-J--add-opens=jdk.compiler/com.sun.tools.javac.comp=ALL-UNNAMED</arg>
                   <arg>-XDcompilePolicy=simple</arg>
                   <arg>--should-stop=ifError=FLOW</arg>
-                  <arg>-Xplugin:ErrorProne -XepDisableAllChecks -Xep:NullAway:ERROR -XepOpt:NullAway:AnnotatedPackages=${nullaway.annotated.packages} -XepExcludedPaths:.*/target/generated-sources/.*</arg>
+                  <arg>-Xmaxerrs</arg>
+                  <arg>10000</arg>
+                  <arg>-Xplugin:ErrorProne -XepDisableAllChecks -Xep:NullAway:ERROR -XepOpt:NullAway:AnnotatedPackages=${nullaway.annotated.packages} -XepOpt:NullAway:ExcludedFieldAnnotations=jakarta.validation.constraints.NotNull,jakarta.validation.constraints.NotEmpty,jakarta.validation.constraints.NotBlank,org.hibernate.validator.constraints.NotEmpty,jakarta.ws.rs.core.Context -XepExcludedPaths:.*/target/generated-sources/.*</arg>
                 </compilerArgs>
                 <annotationProcessorPaths>
                   <path>
