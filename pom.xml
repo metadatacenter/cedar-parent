@@ -3,13 +3,13 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>org.metadatacenter</groupId>
   <artifactId>cedar-parent</artifactId>
-  <version>3.0.4</version>
+  <version>3.0.5</version>
   <packaging>pom</packaging>
   <name>CEDAR Parent</name>
   <description>Parent project for all Java-based CEDAR components</description>
   <url>https://github.com/metadatacenter</url>
   <properties>
-    <cedar.version>3.0.4</cedar.version>
+    <cedar.version>3.0.5</cedar.version>
     <dropwizard.version>5.0.2</dropwizard.version>
     <dropwizard.metrics.version>4.2.40</dropwizard.metrics.version>
     <mongodb.version>5.16.0</mongodb.version>
@@ -25,7 +25,10 @@
     <redis.clients.jedis.version>5.2.0</redis.clients.jedis.version>
     <jsonld.version>0.13.6</jsonld.version>
     <titanium-json-ld.version>1.7.0</titanium-json-ld.version>
-    <jakarta-json-provider.version>2.0.1</jakarta-json-provider.version>
+    <!-- The JSON-P implementation Titanium JSON-LD reads and writes through, and the API it
+         implements. Keycloak 26.8.2 ships the same two releases. -->
+    <org.eclipse.parsson.version>1.1.9</org.eclipse.parsson.version>
+    <jakarta.json-api.version>2.1.3</jakarta.json-api.version>
     <swagger.version>2.2.56</swagger.version>
     <org.eclipse.jetty.version>12.1.16</org.eclipse.jetty.version>
     <!-- The Jersey BOM import keeps every Jersey module on this one version. It runs ahead of the
@@ -34,7 +37,7 @@
     <!-- The Jackson BOM import keeps every Jackson artifact on this one version. It runs ahead of
          the 2.21.4 that the Dropwizard 5.0.2 dependency bundle names, within the same 2.x line. -->
     <jackson.core.version>2.23.0</jackson.core.version>
-    <networknt.json.schema.validator.version>1.5.9</networknt.json.schema.validator.version>
+    <networknt.json.schema.validator.version>3.0.9</networknt.json.schema.validator.version>
     <rhino.version>1.9.2</rhino.version>
     <!-- RESTEasy serves the Keycloak admin client in every server and the admin tool. The Keycloak
          event listener does not resolve these managed artifacts. It compiles against the RESTEasy
@@ -171,11 +174,14 @@
     <error.prone.version>2.42.0</error.prone.version>
     <nullaway.version>0.14.4</nullaway.version>
     <nullaway.annotated.packages>org.metadatacenter.model.validation</nullaway.annotated.packages>
-    <!-- The packages cedar-microservice-libraries owns, all of which pass its -Pnullaway build. A
-         server lists them beside its own packages, so it can rely on what the libraries declare.
-         Packages the libraries share with cedar-core-library, cedar-config-library and
-         cedar-model-library are left out, because those libraries are not annotated. -->
-    <nullaway.microservice.libraries.packages>org.metadatacenter.bridge,org.metadatacenter.cedar.util.dw,org.metadatacenter.cedar.util.dw.ratelimit,org.metadatacenter.model.folderserver,org.metadatacenter.model.folderserver.basic,org.metadatacenter.model.folderserver.currentuserpermissions,org.metadatacenter.model.folderserver.datagroup,org.metadatacenter.model.folderserver.extract,org.metadatacenter.model.folderserver.info,org.metadatacenter.model.folderserver.report,org.metadatacenter.model.folderserver.result,org.metadatacenter.model.request,org.metadatacenter.model.request.inclusionsubgraph,org.metadatacenter.model.response,org.metadatacenter.outcome,org.metadatacenter.permission.currentuserpermission,org.metadatacenter.proxy,org.metadatacenter.rest.assertion.assertiontarget,org.metadatacenter.rest.exception,org.metadatacenter.search,org.metadatacenter.server.cache.user,org.metadatacenter.server.dao,org.metadatacenter.server.dao.mongodb,org.metadatacenter.server.logging,org.metadatacenter.server.logging.agg,org.metadatacenter.server.logging.dao,org.metadatacenter.server.logging.dao.agg,org.metadatacenter.server.logging.dao.query,org.metadatacenter.server.logging.dbmodel,org.metadatacenter.server.logging.dbmodel.agg,org.metadatacenter.server.logging.filter,org.metadatacenter.server.logging.model,org.metadatacenter.server.logging.query,org.metadatacenter.server.model.provenance,org.metadatacenter.server.neo4j.cypher.parameter,org.metadatacenter.server.neo4j.cypher.query,org.metadatacenter.server.neo4j.cypher.sort,org.metadatacenter.server.neo4j.log,org.metadatacenter.server.neo4j.parameter,org.metadatacenter.server.neo4j.proxy,org.metadatacenter.server.neo4j.util,org.metadatacenter.server.permissions,org.metadatacenter.server.queue.util,org.metadatacenter.server.resource,org.metadatacenter.server.search,org.metadatacenter.server.search.elasticsearch.permission,org.metadatacenter.server.search.elasticsearch.service,org.metadatacenter.server.search.elasticsearch.worker,org.metadatacenter.server.search.extraction,org.metadatacenter.server.search.extraction.model,org.metadatacenter.server.search.permission,org.metadatacenter.server.search.util,org.metadatacenter.server.security.util,org.metadatacenter.server.service,org.metadatacenter.server.service.mongodb,org.metadatacenter.server.service.neo4j,org.metadatacenter.server.user,org.metadatacenter.server.workspace,org.metadatacenter.util.artifact,org.metadatacenter.util.http,org.metadatacenter.util.mongo,org.metadatacenter.util.openapi,org.metadatacenter.util.provenance,org.metadatacenter.util.resource,org.metadatacenter.util.test</nullaway.microservice.libraries.packages>
+    <!-- The packages cedar-model-library, cedar-core-library and cedar-config-library own, all of
+         which pass their -Pnullaway builds. A library or server that depends on them lists them, so
+         it can rely on what they declare. -->
+    <nullaway.base.libraries.packages>org.metadatacenter.constant,org.metadatacenter.http,org.metadatacenter.model,org.metadatacenter.error,org.metadatacenter.exception,org.metadatacenter.exception.security,org.metadatacenter.id,org.metadatacenter.operation,org.metadatacenter.rest,org.metadatacenter.rest.assertion.noun,org.metadatacenter.rest.context,org.metadatacenter.server.neo4j.cypher,org.metadatacenter.server.result,org.metadatacenter.server.security.model,org.metadatacenter.server.security.model.auth,org.metadatacenter.server.security.model.permission.category,org.metadatacenter.server.security.model.permission.resource,org.metadatacenter.server.security.model.user,org.metadatacenter.util.json,org.metadatacenter.config,org.metadatacenter.config.environment,org.metadatacenter.server.jsonld,org.metadatacenter.server.url,org.metadatacenter.util,org.metadatacenter.util.http</nullaway.base.libraries.packages>
+    <!-- The packages cedar-microservice-libraries owns, all of which pass its -Pnullaway build, and the
+         base libraries' packages it builds on. A server lists them beside its own packages, so it can
+         rely on what the libraries declare. -->
+    <nullaway.microservice.libraries.packages>${nullaway.base.libraries.packages},org.metadatacenter.bridge,org.metadatacenter.cedar.util.dw,org.metadatacenter.cedar.util.dw.ratelimit,org.metadatacenter.model.folderserver,org.metadatacenter.model.folderserver.basic,org.metadatacenter.model.folderserver.currentuserpermissions,org.metadatacenter.model.folderserver.datagroup,org.metadatacenter.model.folderserver.extract,org.metadatacenter.model.folderserver.info,org.metadatacenter.model.folderserver.report,org.metadatacenter.model.folderserver.result,org.metadatacenter.model.request,org.metadatacenter.model.request.inclusionsubgraph,org.metadatacenter.model.response,org.metadatacenter.outcome,org.metadatacenter.permission.currentuserpermission,org.metadatacenter.proxy,org.metadatacenter.rest.assertion.assertiontarget,org.metadatacenter.rest.exception,org.metadatacenter.search,org.metadatacenter.server.cache.user,org.metadatacenter.server.dao,org.metadatacenter.server.dao.mongodb,org.metadatacenter.server.logging,org.metadatacenter.server.logging.agg,org.metadatacenter.server.logging.dao,org.metadatacenter.server.logging.dao.agg,org.metadatacenter.server.logging.dao.query,org.metadatacenter.server.logging.dbmodel,org.metadatacenter.server.logging.dbmodel.agg,org.metadatacenter.server.logging.filter,org.metadatacenter.server.logging.model,org.metadatacenter.server.logging.query,org.metadatacenter.server.model.provenance,org.metadatacenter.server.neo4j.cypher.parameter,org.metadatacenter.server.neo4j.cypher.query,org.metadatacenter.server.neo4j.cypher.sort,org.metadatacenter.server.neo4j.log,org.metadatacenter.server.neo4j.parameter,org.metadatacenter.server.neo4j.proxy,org.metadatacenter.server.neo4j.util,org.metadatacenter.server.permissions,org.metadatacenter.server.queue.util,org.metadatacenter.server.resource,org.metadatacenter.server.search,org.metadatacenter.server.search.elasticsearch.permission,org.metadatacenter.server.search.elasticsearch.service,org.metadatacenter.server.search.elasticsearch.worker,org.metadatacenter.server.search.extraction,org.metadatacenter.server.search.extraction.model,org.metadatacenter.server.search.permission,org.metadatacenter.server.search.util,org.metadatacenter.server.security.util,org.metadatacenter.server.service,org.metadatacenter.server.service.mongodb,org.metadatacenter.server.service.neo4j,org.metadatacenter.server.user,org.metadatacenter.server.workspace,org.metadatacenter.util.artifact,org.metadatacenter.util.http,org.metadatacenter.util.mongo,org.metadatacenter.util.openapi,org.metadatacenter.util.provenance,org.metadatacenter.util.resource,org.metadatacenter.util.test</nullaway.microservice.libraries.packages>
     <maven.jar.plugin.version>3.5.1</maven.jar.plugin.version>
     <maven.source.plugin.version>3.4.0</maven.source.plugin.version>
     <maven.central-publishing.plugin.version>0.12.0</maven.central-publishing.plugin.version>
@@ -1001,9 +1007,14 @@
         <version>${titanium-json-ld.version}</version>
       </dependency>
       <dependency>
-        <groupId>org.glassfish</groupId>
-        <artifactId>jakarta.json</artifactId>
-        <version>${jakarta-json-provider.version}</version>
+        <groupId>org.eclipse.parsson</groupId>
+        <artifactId>parsson</artifactId>
+        <version>${org.eclipse.parsson.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>jakarta.json</groupId>
+        <artifactId>jakarta.json-api</artifactId>
+        <version>${jakarta.json-api.version}</version>
       </dependency>
 
       <dependency>
