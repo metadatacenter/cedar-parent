@@ -25,7 +25,10 @@
     <redis.clients.jedis.version>5.2.0</redis.clients.jedis.version>
     <jsonld.version>0.13.6</jsonld.version>
     <titanium-json-ld.version>1.7.0</titanium-json-ld.version>
-    <jakarta-json-provider.version>2.0.1</jakarta-json-provider.version>
+    <!-- The JSON-P implementation Titanium JSON-LD reads and writes through, and the API it
+         implements. Keycloak 26.8.2 ships the same two releases. -->
+    <org.eclipse.parsson.version>1.1.9</org.eclipse.parsson.version>
+    <jakarta.json-api.version>2.1.3</jakarta.json-api.version>
     <swagger.version>2.2.56</swagger.version>
     <org.eclipse.jetty.version>12.1.16</org.eclipse.jetty.version>
     <!-- The Jersey BOM import keeps every Jersey module on this one version. It runs ahead of the
@@ -1004,9 +1007,14 @@
         <version>${titanium-json-ld.version}</version>
       </dependency>
       <dependency>
-        <groupId>org.glassfish</groupId>
-        <artifactId>jakarta.json</artifactId>
-        <version>${jakarta-json-provider.version}</version>
+        <groupId>org.eclipse.parsson</groupId>
+        <artifactId>parsson</artifactId>
+        <version>${org.eclipse.parsson.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>jakarta.json</groupId>
+        <artifactId>jakarta.json-api</artifactId>
+        <version>${jakarta.json-api.version}</version>
       </dependency>
 
       <dependency>
