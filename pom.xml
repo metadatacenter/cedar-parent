@@ -15,7 +15,7 @@
     <mongodb.version>5.17.0</mongodb.version>
     <keycloak.version>26.8.2</keycloak.version>
     <keycloak-admin-client.version>26.0.13</keycloak-admin-client.version>
-    <opensearch.version>2.19.8</opensearch.version>
+    <opensearch.version>2.19.9</opensearch.version>
     <org.neo4j.driver.version>5.28.16</org.neo4j.driver.version>
     <!-- 8.4.0 was the last 8.x release. Connector/J 9 supports MySQL 8.0 and later. It proposes
          caching_sha2_password first, and still carries the mysql_native_password client plugin for
@@ -52,7 +52,10 @@
     <commons.collections4.version>4.6.0</commons.collections4.version>
     <!-- Patch releases ahead of the Dropwizard 5.0.2 dependency bundle's HttpCore 5.4.2 and
          HttpClient 5.6.1, on the same minor lines. HttpCore follows the release HttpClient is
-         built against, so it moves with HttpClient and never ahead of it. -->
+         built against, so it moves with HttpClient and never ahead of it. HttpClient 5.7 removed
+         the PoolingHttpClientConnectionManager constructor that metrics-httpclient5 4.2.40 calls
+         when dropwizard-client builds a Jersey client, so every client fails with a
+         NoSuchMethodError. Stay on 5.6 until a Metrics release is built against 5.7. -->
     <apache.httpcomponents.core.version>5.4.4</apache.httpcomponents.core.version>
     <apache.httpcomponents.httpclient.version>5.6.6</apache.httpcomponents.httpclient.version>
     <apache.httpcomponents.httpclient-fluent.version>5.6.6</apache.httpcomponents.httpclient-fluent.version>
@@ -118,7 +121,7 @@
     <log4j.version>2.26.1</log4j.version>
     <org.yaml.snakeyaml.version>2.7</org.yaml.snakeyaml.version>
     <google.code.findbugs.version>3.0.2</google.code.findbugs.version>
-    <maven.version>3.6.3</maven.version>
+    <maven.version>3.9.0</maven.version>
     <maven.enforcer.plugin.version>3.7.0</maven.enforcer.plugin.version>
     <maven.surefire.plugin.version>3.7.0</maven.surefire.plugin.version>
     <maven.compiler.plugin.version>3.16.0</maven.compiler.plugin.version>
@@ -186,7 +189,7 @@
     <maven.source.plugin.version>3.4.0</maven.source.plugin.version>
     <maven.central-publishing.plugin.version>0.12.0</maven.central-publishing.plugin.version>
     <maven.gpg.plugin.version>3.2.8</maven.gpg.plugin.version>
-    <git.commit.id.maven.plugin.version>9.0.2</git.commit.id.maven.plugin.version>
+    <git.commit.id.maven.plugin.version>9.2.0</git.commit.id.maven.plugin.version>
     <java.version>17</java.version>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
@@ -210,7 +213,7 @@
          itself but not newer, so the pin follows the newer of the two. OpenSearch's 3.25 classes
          were checked to round-trip on it. -->
     <transitive.protobuf-java.version>4.31.1</transitive.protobuf-java.version>
-    <transitive.istack-commons-runtime.version>4.2.0</transitive.istack-commons-runtime.version>
+    <transitive.istack-commons-runtime.version>4.2.1</transitive.istack-commons-runtime.version>
     <transitive.commons-logging.version>1.4.0</transitive.commons-logging.version>
     <!-- commons-validator names 1.11.0. Managing it here keeps any other route to commons-beanutils
          on the same release. -->
