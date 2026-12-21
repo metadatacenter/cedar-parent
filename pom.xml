@@ -59,9 +59,7 @@
     <apache.httpcomponents.core.version>5.4.4</apache.httpcomponents.core.version>
     <apache.httpcomponents.httpclient.version>5.6.6</apache.httpcomponents.httpclient.version>
     <apache.httpcomponents.httpclient-fluent.version>5.6.6</apache.httpcomponents.httpclient-fluent.version>
-    <!-- HttpClient 4, kept only for the OpenSearch REST client and jsonld-java. These match the
-         versions the OpenSearch client resolves, so pinning them changes nothing that was already
-         winning on the classpath; it removes the older duplicate. -->
+    <!-- HttpClient 4, at the versions the OpenSearch REST client resolves. -->
     <apache.httpcomponents.legacy.core.version>4.4.16</apache.httpcomponents.legacy.core.version>
     <apache.httpcomponents.legacy.httpclient.version>4.5.14</apache.httpcomponents.legacy.httpclient.version>
     <apache.commons.net.version>3.13.0</apache.commons.net.version>
@@ -80,6 +78,10 @@
     <!-- Terminology ingest uses OWLAPI's RDF4J and native parsers. Check the extracted
          content and source declarations against the frozen corpus before upgrading. -->
     <net.sourceforge.owlapi.version>5.5.1</net.sourceforge.owlapi.version>
+    <!-- The RDF4J release and the javax.inject API that OWLAPI 5.5.1 names. Move them with
+         net.sourceforge.owlapi.version and never alone. -->
+    <org.eclipse.rdf4j.version>5.0.2</org.eclipse.rdf4j.version>
+    <javax.inject.version>1</javax.inject.version>
     <junit.jupiter.version>6.1.3</junit.jupiter.version>
     <org.hamcrest.core.version>3.0</org.hamcrest.core.version>
     <org.mockito.version>5.25.0</org.mockito.version>
@@ -424,12 +426,8 @@
         <artifactId>httpclient5-fluent</artifactId>
         <version>${apache.httpcomponents.httpclient-fluent.version}</version>
       </dependency>
-      <!-- HttpClient 4, which the stack no longer uses directly but cannot yet be rid of: the
-           OpenSearch REST client's public API is built on it, so org.apache.http.HttpHost appears
-           in our own signatures, and jsonld-java uses it to fetch remote JSON-LD contexts. Pinned
-           here only to keep one copy of those classes on the classpath. See the jsonld-java entry
-           below, which excludes the OSGi bundles that would otherwise supply a second, older copy.
-           These pins go away when OpenSearch moves to HttpClient 5. -->
+      <!-- HttpClient 4, which the OpenSearch REST client, jsonld-java and RDF4J's JSON-LD parser
+           depend on. Managed so that every module resolves one copy of its classes. -->
       <dependency>
         <groupId>org.apache.httpcomponents</groupId>
         <artifactId>httpcore</artifactId>
@@ -440,9 +438,7 @@
         <artifactId>httpclient</artifactId>
         <version>${apache.httpcomponents.legacy.httpclient.version}</version>
       </dependency>
-      <!-- jsonld-java's JsonUtils builds a CachingHttpClientBuilder, whose classes live here and
-           not in httpclient. It reached them through httpclient-osgi; with that excluded it needs
-           the plain artifact. -->
+      <!-- The HttpClient 4 caching layer, which jsonld-java builds its client on. -->
       <dependency>
         <groupId>org.apache.httpcomponents</groupId>
         <artifactId>httpclient-cache</artifactId>
@@ -1052,6 +1048,40 @@
         <groupId>net.sourceforge.owlapi</groupId>
         <artifactId>owlapi-distribution</artifactId>
         <version>${net.sourceforge.owlapi.version}</version>
+      </dependency>
+      <!-- OWLAPI's classes need javax.inject. A module that excludes owlapi-compatibility from
+           owlapi-distribution loses it and declares it directly. -->
+      <dependency>
+        <groupId>javax.inject</groupId>
+        <artifactId>javax.inject</artifactId>
+        <version>${javax.inject.version}</version>
+      </dependency>
+      <!-- The RDF4J modules that terminology ingest uses directly. OWLAPI brings the others at the
+           same release. -->
+      <dependency>
+        <groupId>org.eclipse.rdf4j</groupId>
+        <artifactId>rdf4j-model-api</artifactId>
+        <version>${org.eclipse.rdf4j.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.eclipse.rdf4j</groupId>
+        <artifactId>rdf4j-model</artifactId>
+        <version>${org.eclipse.rdf4j.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.eclipse.rdf4j</groupId>
+        <artifactId>rdf4j-rio-api</artifactId>
+        <version>${org.eclipse.rdf4j.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.eclipse.rdf4j</groupId>
+        <artifactId>rdf4j-rio-turtle</artifactId>
+        <version>${org.eclipse.rdf4j.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.eclipse.rdf4j</groupId>
+        <artifactId>rdf4j-rio-ntriples</artifactId>
+        <version>${org.eclipse.rdf4j.version}</version>
       </dependency>
       <dependency>
         <groupId>org.apache.poi</groupId>
