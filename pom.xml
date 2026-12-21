@@ -77,10 +77,9 @@
     <jakarta.ws.rs-api.version>3.1.0</jakarta.ws.rs-api.version>
     <jakarta.xml.bind-api.version>4.0.6</jakarta.xml.bind-api.version>
     <org.javassist.version>3.33.0-GA</org.javassist.version>
-    <!-- 4.5.16 is the last OWLAPI release built on Sesame (org.openrdf). 4.5.17 replaced it with
-         RDF4J. The terminology ingest module parses RDF through the Sesame Rio API, so moving
-         past 4.5.16 needs that module ported to RDF4J first. -->
-    <net.sourceforge.owlapi.version>4.5.16</net.sourceforge.owlapi.version>
+    <!-- Terminology ingest uses OWLAPI's RDF4J and native parsers. Check the extracted
+         content and source declarations against the frozen corpus before upgrading. -->
+    <net.sourceforge.owlapi.version>5.5.1</net.sourceforge.owlapi.version>
     <junit.jupiter.version>6.1.3</junit.jupiter.version>
     <org.hamcrest.core.version>3.0</org.hamcrest.core.version>
     <org.mockito.version>5.25.0</org.mockito.version>
@@ -104,11 +103,8 @@
     <de.flapdoodle.embed.mongo.version>5.0.0</de.flapdoodle.embed.mongo.version>
     <org.neo4j.test.neo4j-harness.version>5.26.32</org.neo4j.test.neo4j-harness.version>
     <org.jspecify.version>1.0.1</org.jspecify.version>
-    <!-- JAXB implementation jars use jakarta.xml.bind despite their com.sun.xml.bind group.
-         The legacy javax APIs below remain separate for the OWLAPI 4 terminology parsers. -->
+    <!-- JAXB implementation jars use jakarta.xml.bind despite their com.sun.xml.bind group. -->
     <com.sun.xml.bind.version>4.0.10</com.sun.xml.bind.version>
-    <javax.xml.bind.jaxb-api.version>2.3.1</javax.xml.bind.jaxb-api.version>
-    <javax.activation-api.version>1.2.0</javax.activation-api.version>
     <!-- SLF4J runs ahead of the Dropwizard 5.0.2 dependency bundle's 2.0.18 by patch releases.
          Logback runs ahead of that bundle's 1.5.33 within the same 1.5 maintenance line, under the
          1.6 ceiling the enforcer's bannedDependencies rule holds. logback-access runs one release
@@ -666,16 +662,6 @@
         <groupId>com.sun.xml.bind</groupId>
         <artifactId>jaxb-impl</artifactId>
         <version>${com.sun.xml.bind.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>javax.xml.bind</groupId>
-        <artifactId>jaxb-api</artifactId>
-        <version>${javax.xml.bind.jaxb-api.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>javax.activation</groupId>
-        <artifactId>javax.activation-api</artifactId>
-        <version>${javax.activation-api.version}</version>
       </dependency>
       <dependency>
         <groupId>org.slf4j</groupId>
