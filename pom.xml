@@ -170,7 +170,7 @@
     <!-- Error Prone 2.42.0 is the last release that runs on JDK 17 (2.43+ requires JDK 21+ to
          execute javac, even when targeting release 17). Used only by the opt-in error-prone and
          nullaway profiles below, never in the ordinary build. -->
-    <error.prone.version>2.42.0</error.prone.version>
+    <error.prone.version>2.53.0</error.prone.version>
     <nullaway.version>0.14.4</nullaway.version>
     <nullaway.annotated.packages>org.metadatacenter.model.validation</nullaway.annotated.packages>
     <!-- The packages cedar-model-library, cedar-core-library and cedar-config-library own, all of
