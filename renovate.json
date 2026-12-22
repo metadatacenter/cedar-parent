@@ -25,7 +25,7 @@
       "description": "Dropwizard, Metrics, Jetty, Jersey, and Hibernate are one tested runtime platform and must move together.",
       "matchPackageNames": [
         "/^io\\.dropwizard[.:]/",
-        "/^org\\.eclipse\\.jetty:/",
+        "/^org\\.eclipse\\.jetty[.:]/",
         "/^org\\.glassfish\\.jersey[.:]/",
         "/^org\\.hibernate[.:]/"
       ],
@@ -81,6 +81,49 @@
       "allowedVersions": "<7.0.0"
     },
     {
+      "description": "RESTEasy 7 targets Jakarta EE 11 (jakarta.ws.rs-api 4.0.0); hold on 6.x while Dropwizard 5 anchors Jakarta EE 10.",
+      "matchPackageNames": [
+        "/^org\\.jboss\\.resteasy:/"
+      ],
+      "allowedVersions": "<7.0.0"
+    },
+    {
+      "description": "HttpClient 5.7 removed the PoolingHttpClientConnectionManager constructor that metrics-httpclient5 4.2.40 calls when dropwizard-client builds a Jersey client, failing with NoSuchMethodError. Hold on 5.6 until Metrics supports 5.7.",
+      "matchPackageNames": [
+        "org.apache.httpcomponents.client5:httpclient5",
+        "org.apache.httpcomponents.client5:httpclient5-fluent"
+      ],
+      "allowedVersions": "<5.7.0"
+    },
+    {
+      "description": "HttpCore moves with HttpClient 5.6 and never ahead of it; 5.5.x pairs with HttpClient 5.7.",
+      "matchPackageNames": [
+        "org.apache.httpcomponents.core5:httpcore5"
+      ],
+      "allowedVersions": "<5.5.0"
+    },
+    {
+      "description": "Error Prone 2.43+ compiles to Java 21 bytecode and cannot run in javac on the locked Java 17 toolchain.",
+      "matchPackageNames": [
+        "com.google.errorprone:error_prone_core"
+      ],
+      "allowedVersions": "<2.43.0"
+    },
+    {
+      "description": "Titanium JSON-LD 2.x compiles to Java 21 bytecode; hold on 1.x while Java is locked to 17.",
+      "matchPackageNames": [
+        "com.apicatalog:titanium-json-ld"
+      ],
+      "allowedVersions": "<2.0.0"
+    },
+    {
+      "description": "Exclude Byte Buddy -jdk5 Multi-Release artifacts, which double the jar size with META-INF/versions/8 duplicates that shaded server jars do not activate.",
+      "matchPackageNames": [
+        "/^net\\.bytebuddy:/"
+      ],
+      "allowedVersions": "!/.*-jdk5$/"
+    },
+    {
       "description": "Keep SLF4J, Logback, logback-access, and Log4j changes reviewable as one logging-stack update.",
       "matchPackageNames": [
         "/^org\\.slf4j:/",
@@ -114,14 +157,29 @@
       "dependencyDashboardApproval": true
     },
     {
-      "description": "These transitive pins carry the version their owner's POM names: Lucene and reactor-core follow OpenSearch, hk2-locator follows Jersey, and protobuf-java follows the newer of MySQL Connector/J and OpenSearch, which is Connector/J. Renovate cannot read that relationship, so they move by hand with their owner.",
+      "description": "These transitive and coupled pins carry the version their owner's POM names: Lucene and reactor-core follow OpenSearch, hk2-locator follows Jersey, protobuf-java follows the newer of MySQL Connector/J and OpenSearch (Connector/J), and RDF4J follows OWLAPI 5.5.1. Renovate cannot read those relationships, so they move by hand with their owner.",
       "matchPackageNames": [
         "/^org\\.apache\\.lucene:/",
         "io.projectreactor:reactor-core",
         "/^org\\.glassfish\\.hk2:/",
-        "com.google.protobuf:protobuf-java"
+        "com.google.protobuf:protobuf-java",
+        "/^org\\.eclipse\\.rdf4j:/"
       ],
       "enabled": false
+    },
+    {
+      "description": "Spring reaches only the test classpath through MariaDB4j 3.3.1; stay on the 6.2 line it is built against.",
+      "matchPackageNames": [
+        "/^org\\.springframework:/"
+      ],
+      "allowedVersions": "<7.0.0"
+    },
+    {
+      "description": "Shiro reaches only the test classpath through neo4j-harness; stay on the 3.x line Neo4j 5.26 is built against.",
+      "matchPackageNames": [
+        "org.apache.shiro:shiro-core"
+      ],
+      "allowedVersions": "<4.0.0"
     },
     {
       "description": "Netty stays on 4.1 because neo4j-harness runs Neo4j 5.26, which is built against Netty 4.1 (5.26.32 imports 4.1.138) and runs its embedded Bolt server on it. The netty BOM keeps the native transports on the same version. The Neo4j driver itself is built against 4.2, so this hold ends when the harness leaves Neo4j 5.26.",

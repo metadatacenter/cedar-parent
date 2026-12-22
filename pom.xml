@@ -3,13 +3,13 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>org.metadatacenter</groupId>
   <artifactId>cedar-parent</artifactId>
-  <version>3.0.10</version>
+  <version>3.0.11</version>
   <packaging>pom</packaging>
   <name>CEDAR Parent</name>
   <description>Parent project for all Java-based CEDAR components</description>
   <url>https://github.com/metadatacenter</url>
   <properties>
-    <cedar.version>3.0.10</cedar.version>
+    <cedar.version>3.0.11</cedar.version>
     <dropwizard.version>5.0.2</dropwizard.version>
     <dropwizard.metrics.version>4.2.40</dropwizard.metrics.version>
     <mongodb.version>5.17.0</mongodb.version>
@@ -59,9 +59,7 @@
     <apache.httpcomponents.core.version>5.4.4</apache.httpcomponents.core.version>
     <apache.httpcomponents.httpclient.version>5.6.6</apache.httpcomponents.httpclient.version>
     <apache.httpcomponents.httpclient-fluent.version>5.6.6</apache.httpcomponents.httpclient-fluent.version>
-    <!-- HttpClient 4, kept only for the OpenSearch REST client and jsonld-java. These match the
-         versions the OpenSearch client resolves, so pinning them changes nothing that was already
-         winning on the classpath; it removes the older duplicate. -->
+    <!-- HttpClient 4, at the versions the OpenSearch REST client resolves. -->
     <apache.httpcomponents.legacy.core.version>4.4.16</apache.httpcomponents.legacy.core.version>
     <apache.httpcomponents.legacy.httpclient.version>4.5.14</apache.httpcomponents.legacy.httpclient.version>
     <apache.commons.net.version>3.13.0</apache.commons.net.version>
@@ -77,10 +75,13 @@
     <jakarta.ws.rs-api.version>3.1.0</jakarta.ws.rs-api.version>
     <jakarta.xml.bind-api.version>4.0.6</jakarta.xml.bind-api.version>
     <org.javassist.version>3.33.0-GA</org.javassist.version>
-    <!-- 4.5.16 is the last OWLAPI release built on Sesame (org.openrdf). 4.5.17 replaced it with
-         RDF4J. The terminology ingest module parses RDF through the Sesame Rio API, so moving
-         past 4.5.16 needs that module ported to RDF4J first. -->
-    <net.sourceforge.owlapi.version>4.5.16</net.sourceforge.owlapi.version>
+    <!-- Terminology ingest uses OWLAPI's RDF4J and native parsers. Check the extracted
+         content and source declarations against the frozen corpus before upgrading. -->
+    <net.sourceforge.owlapi.version>5.5.1</net.sourceforge.owlapi.version>
+    <!-- The RDF4J release and the javax.inject API that OWLAPI 5.5.1 names. Move them with
+         net.sourceforge.owlapi.version and never alone. -->
+    <org.eclipse.rdf4j.version>5.0.2</org.eclipse.rdf4j.version>
+    <javax.inject.version>1</javax.inject.version>
     <junit.jupiter.version>6.1.3</junit.jupiter.version>
     <org.hamcrest.core.version>3.0</org.hamcrest.core.version>
     <org.mockito.version>5.25.0</org.mockito.version>
@@ -104,11 +105,8 @@
     <de.flapdoodle.embed.mongo.version>5.0.0</de.flapdoodle.embed.mongo.version>
     <org.neo4j.test.neo4j-harness.version>5.26.32</org.neo4j.test.neo4j-harness.version>
     <org.jspecify.version>1.0.1</org.jspecify.version>
-    <!-- JAXB implementation jars use jakarta.xml.bind despite their com.sun.xml.bind group.
-         The legacy javax APIs below remain separate for the OWLAPI 4 terminology parsers. -->
+    <!-- JAXB implementation jars use jakarta.xml.bind despite their com.sun.xml.bind group. -->
     <com.sun.xml.bind.version>4.0.10</com.sun.xml.bind.version>
-    <javax.xml.bind.jaxb-api.version>2.3.1</javax.xml.bind.jaxb-api.version>
-    <javax.activation-api.version>1.2.0</javax.activation-api.version>
     <!-- SLF4J runs ahead of the Dropwizard 5.0.2 dependency bundle's 2.0.18 by patch releases.
          Logback runs ahead of that bundle's 1.5.33 within the same 1.5 maintenance line, under the
          1.6 ceiling the enforcer's bannedDependencies rule holds. logback-access runs one release
@@ -193,10 +191,11 @@
     <java.version>17</java.version>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-    <!-- Versions of artifacts that reach this estate only transitively. Each one resolved to more
-         than one version across the build before it was managed here, meaning the choice fell to
-         whichever upstream pom happened to sit nearest. Managed so that an upstream release cannot
-         move a shipped artifact on its own. -->
+    <!-- Managed versions for artifacts that reach most of this estate transitively (a few, such as
+         lucene-* and hk2-api, are also declared directly by individual modules). Each resolved to
+         more than one version across the build before it was managed here, meaning the choice fell
+         to whichever upstream pom happened to sit nearest. Managed so that an upstream release
+         cannot move a shipped artifact on its own. -->
     <transitive.netty.version>4.1.142.Final</transitive.netty.version>
     <!-- Lucene and reactor-core carry the versions that the OpenSearch POM at opensearch.version
          names. Move them with opensearch.version and never alone. OpenSearch is built against one
@@ -221,34 +220,37 @@
     <transitive.reactor-core.version>3.7.19</transitive.reactor-core.version>
     <transitive.jakarta-activation-api.version>2.1.4</transitive.jakarta-activation-api.version>
     <transitive.jakarta-inject-api.version>2.0.1.MR</transitive.jakarta-inject-api.version>
-    <!-- Mockito 5.25.0 declares Byte Buddy 1.18.17, the release pinned here, and
-         dropwizard-hibernate selects the 1.18 line too, so one tested implementation serves both.
-         Keep the core and agent together: Mockito's inline mock maker uses both, and a mismatch
-         can leave stubbing silently inert. -->
-    <transitive.byte-buddy.version>1.18.17-jdk5</transitive.byte-buddy.version>
+    <!-- Mockito 5.25.0 declares Byte Buddy 1.18.17 (standard Java 8 jar), and Dropwizard 5's
+         dependency bundle selects the 1.18 line for Hibernate as well, so one tested
+         implementation serves both. Avoid the -jdk5 Multi-Release artifact, which doubles the jar
+         size with META-INF/versions/8 duplicates that shaded server jars do not activate. Keep the
+         core and agent together: Mockito's inline mock maker uses both, and a mismatch can leave
+         stubbing silently inert. -->
+    <transitive.byte-buddy.version>1.18.17</transitive.byte-buddy.version>
     <transitive.commons-compress.version>1.28.0</transitive.commons-compress.version>
     <!-- Neo4j's test harness brings Snappy through Parquet. Releases from 1.1.10.9 fix the typed-array
          buffer overflow, unchecked copy ranges and unbounded decompression allocation. -->
     <transitive.snappy-java.version>1.1.10.12</transitive.snappy-java.version>
     <transitive.angus-activation.version>2.0.3</transitive.angus-activation.version>
     <transitive.asm.version>9.11.1</transitive.asm.version>
-    <!-- Bouncy Castle reaches every server through the Keycloak adapter's crypto module, which names
-         1.74, and org.json reaches it through Jedis, which names 20240303. Both of those releases
-         carry published advisories. Dependabot cannot report them, because the servers' poms name no
-         versions, so the fixed releases are managed here. Keep the three Bouncy Castle artifacts on
-         one release: bcpkix and bcutil are built against the bcprov of the same release. -->
-    <transitive.bouncycastle.version>1.87</transitive.bouncycastle.version>
+    <!-- org.json reaches servers through Jedis 5.2.0, which names 20240303 (carrying a published
+         advisory). Dependabot cannot report it from server poms alone because they name no
+         versions, so the fixed release is managed here. -->
     <transitive.org-json.version>20261213</transitive.org-json.version>
     <!-- Spring reaches only the test classpath, through MariaDB4j 3.3.1, which names spring-core
          6.2.15. That release and every 6.2 release through 6.2.18 carry a published advisory. Keep
          spring-core and spring-jcl on one release, on the 6.2 line MariaDB4j is built against. -->
     <transitive.spring.version>6.2.19</transitive.spring.version>
-    <!-- neo4j-harness brings four more artifacts to the test classpath: Jettison through
-         neo4j-logging, commons-configuration2 through neo4j-dbms, Shiro through neo4j-security and
-         AssertJ through test-utils. Each is managed at a fixed release, so a harness update cannot
-         move it unreviewed. Harness 5.26.32 names Jettison 1.5.4 and Shiro 3.0.0, both raised here to
-         later patch releases, and commons-configuration2 and AssertJ at the releases managed. Shiro
-         stays on the 3.x line Neo4j 5.26 is built against. -->
+    <!-- neo4j-harness brings five more artifacts to the test classpath: Bouncy Castle and AssertJ
+         through test-utils, Jettison through neo4j-logging, commons-configuration2 through
+         neo4j-dbms, and Shiro through neo4j-security. Each is managed at a fixed release, so a
+         harness update cannot move it unreviewed. Harness 5.26.32 names Bouncy Castle 1.85,
+         Jettison 1.5.4 and Shiro 3.0.0, all raised here to later patch releases, and
+         commons-configuration2 and AssertJ at the releases managed. Keep the three Bouncy Castle
+         artifacts on one release (bcpkix and bcutil are built against the bcprov of the same
+         release; none of them enter the shaded server jars), and keep Shiro on the 3.x line
+         Neo4j 5.26 is built against. -->
+    <transitive.bouncycastle.version>1.87</transitive.bouncycastle.version>
     <transitive.jettison.version>1.5.8</transitive.jettison.version>
     <transitive.commons-configuration2.version>2.15.1</transitive.commons-configuration2.version>
     <transitive.shiro.version>3.0.2</transitive.shiro.version>
@@ -428,12 +430,8 @@
         <artifactId>httpclient5-fluent</artifactId>
         <version>${apache.httpcomponents.httpclient-fluent.version}</version>
       </dependency>
-      <!-- HttpClient 4, which the stack no longer uses directly but cannot yet be rid of: the
-           OpenSearch REST client's public API is built on it, so org.apache.http.HttpHost appears
-           in our own signatures, and jsonld-java uses it to fetch remote JSON-LD contexts. Pinned
-           here only to keep one copy of those classes on the classpath. See the jsonld-java entry
-           below, which excludes the OSGi bundles that would otherwise supply a second, older copy.
-           These pins go away when OpenSearch moves to HttpClient 5. -->
+      <!-- HttpClient 4, which the OpenSearch REST client, jsonld-java and RDF4J's JSON-LD parser
+           depend on. Managed so that every module resolves one copy of its classes. -->
       <dependency>
         <groupId>org.apache.httpcomponents</groupId>
         <artifactId>httpcore</artifactId>
@@ -444,9 +442,7 @@
         <artifactId>httpclient</artifactId>
         <version>${apache.httpcomponents.legacy.httpclient.version}</version>
       </dependency>
-      <!-- jsonld-java's JsonUtils builds a CachingHttpClientBuilder, whose classes live here and
-           not in httpclient. It reached them through httpclient-osgi; with that excluded it needs
-           the plain artifact. -->
+      <!-- The HttpClient 4 caching layer, which jsonld-java builds its client on. -->
       <dependency>
         <groupId>org.apache.httpcomponents</groupId>
         <artifactId>httpclient-cache</artifactId>
@@ -666,16 +662,6 @@
         <groupId>com.sun.xml.bind</groupId>
         <artifactId>jaxb-impl</artifactId>
         <version>${com.sun.xml.bind.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>javax.xml.bind</groupId>
-        <artifactId>jaxb-api</artifactId>
-        <version>${javax.xml.bind.jaxb-api.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>javax.activation</groupId>
-        <artifactId>javax.activation-api</artifactId>
-        <version>${javax.activation-api.version}</version>
       </dependency>
       <dependency>
         <groupId>org.slf4j</groupId>
@@ -900,8 +886,8 @@
         <artifactId>resteasy-jackson2-provider</artifactId>
         <version>${resteasy.version}</version>
       </dependency>
-      <!-- The Jakarta Keycloak admin client needs the jakarta.ws.rs namespace, and Jersey drags in
-           an older version of this artifact, so pin the 3.x line to keep the client's classes. -->
+      <!-- Pinned on the Jakarta EE 10 3.1 line shared by Dropwizard 5, Jersey 3.1 and the Jakarta
+           Keycloak admin client, held below the Jakarta EE 11 4.0 line. -->
       <dependency>
         <groupId>jakarta.ws.rs</groupId>
         <artifactId>jakarta.ws.rs-api</artifactId>
@@ -979,12 +965,18 @@
         <version>${dropwizard.version}</version>
         <scope>test</scope>
       </dependency>
-      <!-- Swagger v3 (OpenAPI 3) annotations, jakarta variant. The io.swagger.v3.oas.annotations.*
-           types are namespace-neutral; the -jakarta artifact aligns with the Jakarta EE 9 stack and
-           the io.swagger.core.v3:swagger-maven-plugin that generates the spec at build time. -->
+      <!-- Swagger v3 (OpenAPI 3) annotations and core API, jakarta variant. The
+           io.swagger.v3.oas.annotations.* types are namespace-neutral; the -jakarta artifacts align
+           with the Jakarta EE 10 stack and the io.swagger.core.v3:swagger-maven-plugin-jakarta that
+           generates the spec at build time. -->
       <dependency>
         <groupId>io.swagger.core.v3</groupId>
         <artifactId>swagger-annotations-jakarta</artifactId>
+        <version>${swagger.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.swagger.core.v3</groupId>
+        <artifactId>swagger-core-jakarta</artifactId>
         <version>${swagger.version}</version>
       </dependency>
       <dependency>
@@ -1067,6 +1059,40 @@
         <artifactId>owlapi-distribution</artifactId>
         <version>${net.sourceforge.owlapi.version}</version>
       </dependency>
+      <!-- OWLAPI's classes need javax.inject. A module that excludes owlapi-compatibility from
+           owlapi-distribution loses it and declares it directly. -->
+      <dependency>
+        <groupId>javax.inject</groupId>
+        <artifactId>javax.inject</artifactId>
+        <version>${javax.inject.version}</version>
+      </dependency>
+      <!-- The RDF4J modules that terminology ingest uses directly. OWLAPI brings the others at the
+           same release. -->
+      <dependency>
+        <groupId>org.eclipse.rdf4j</groupId>
+        <artifactId>rdf4j-model-api</artifactId>
+        <version>${org.eclipse.rdf4j.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.eclipse.rdf4j</groupId>
+        <artifactId>rdf4j-model</artifactId>
+        <version>${org.eclipse.rdf4j.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.eclipse.rdf4j</groupId>
+        <artifactId>rdf4j-rio-api</artifactId>
+        <version>${org.eclipse.rdf4j.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.eclipse.rdf4j</groupId>
+        <artifactId>rdf4j-rio-turtle</artifactId>
+        <version>${org.eclipse.rdf4j.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.eclipse.rdf4j</groupId>
+        <artifactId>rdf4j-rio-ntriples</artifactId>
+        <version>${org.eclipse.rdf4j.version}</version>
+      </dependency>
       <dependency>
         <groupId>org.apache.poi</groupId>
         <artifactId>poi</artifactId>
@@ -1092,7 +1118,7 @@
         <artifactId>sqlite-jdbc</artifactId>
         <version>${org.xerial.sqlite-jdbc.version}</version>
       </dependency>
-      <!-- Transitive-only artifacts, pinned so every module resolves one version. See the
+      <!-- Primarily transitive artifacts, pinned so every module resolves one version. See the
            matching properties above. -->
       <dependency>
         <groupId>net.bytebuddy</groupId>
@@ -1219,23 +1245,8 @@
         <artifactId>asm</artifactId>
         <version>${transitive.asm.version}</version>
       </dependency>
-      <!-- Managed for their advisories rather than for a version split. See the matching
-           properties above. -->
-      <dependency>
-        <groupId>org.bouncycastle</groupId>
-        <artifactId>bcprov-jdk18on</artifactId>
-        <version>${transitive.bouncycastle.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>org.bouncycastle</groupId>
-        <artifactId>bcpkix-jdk18on</artifactId>
-        <version>${transitive.bouncycastle.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>org.bouncycastle</groupId>
-        <artifactId>bcutil-jdk18on</artifactId>
-        <version>${transitive.bouncycastle.version}</version>
-      </dependency>
+      <!-- Managed for advisories or to hold test-classpath harness transitives at reviewed
+           releases rather than for a version split. See the matching properties above. -->
       <dependency>
         <groupId>org.json</groupId>
         <artifactId>json</artifactId>
@@ -1250,6 +1261,21 @@
         <groupId>org.springframework</groupId>
         <artifactId>spring-jcl</artifactId>
         <version>${transitive.spring.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.bouncycastle</groupId>
+        <artifactId>bcprov-jdk18on</artifactId>
+        <version>${transitive.bouncycastle.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.bouncycastle</groupId>
+        <artifactId>bcpkix-jdk18on</artifactId>
+        <version>${transitive.bouncycastle.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.bouncycastle</groupId>
+        <artifactId>bcutil-jdk18on</artifactId>
+        <version>${transitive.bouncycastle.version}</version>
       </dependency>
       <dependency>
         <groupId>org.codehaus.jettison</groupId>
