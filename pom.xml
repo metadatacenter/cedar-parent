@@ -103,7 +103,7 @@
     <ch.vorburger.mariadb4j.version>3.3.1</ch.vorburger.mariadb4j.version>
     <ch.vorburger.mariadb4j.db.version>11.4.5</ch.vorburger.mariadb4j.db.version>
     <de.flapdoodle.embed.mongo.version>5.0.0</de.flapdoodle.embed.mongo.version>
-    <org.neo4j.test.neo4j-harness.version>5.26.32</org.neo4j.test.neo4j-harness.version>
+    <org.neo4j.test.neo4j-harness.version>5.26.35</org.neo4j.test.neo4j-harness.version>
     <org.jspecify.version>1.0.1</org.jspecify.version>
     <!-- JAXB implementation jars use jakarta.xml.bind despite their com.sun.xml.bind group. -->
     <com.sun.xml.bind.version>4.0.10</com.sun.xml.bind.version>
