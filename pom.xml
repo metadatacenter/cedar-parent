@@ -103,7 +103,7 @@
     <ch.vorburger.mariadb4j.version>3.3.1</ch.vorburger.mariadb4j.version>
     <ch.vorburger.mariadb4j.db.version>11.4.5</ch.vorburger.mariadb4j.db.version>
     <de.flapdoodle.embed.mongo.version>5.0.0</de.flapdoodle.embed.mongo.version>
-    <org.neo4j.test.neo4j-harness.version>5.26.32</org.neo4j.test.neo4j-harness.version>
+    <org.neo4j.test.neo4j-harness.version>5.26.35</org.neo4j.test.neo4j-harness.version>
     <org.jspecify.version>1.0.1</org.jspecify.version>
     <!-- JAXB implementation jars use jakarta.xml.bind despite their com.sun.xml.bind group. -->
     <com.sun.xml.bind.version>4.0.10</com.sun.xml.bind.version>
@@ -240,8 +240,8 @@
     <!-- neo4j-harness brings five more artifacts to the test classpath: Bouncy Castle and AssertJ
          through test-utils, Jettison through neo4j-logging, commons-configuration2 through
          neo4j-dbms, and Shiro through neo4j-security. Each is managed at a fixed release, so a
-         harness update cannot move it unreviewed. Harness 5.26.32 names Bouncy Castle 1.85,
-         Jettison 1.5.4 and Shiro 3.0.0, all raised here to later patch releases, and
+         harness update cannot move it unreviewed. Harness 5.26.35 names Bouncy Castle 1.85 and
+         Jettison 1.5.7, both raised here to later patch releases, and Shiro,
          commons-configuration2 and AssertJ at the releases managed. Keep the three Bouncy Castle
          artifacts on one release (bcpkix and bcutil are built against the bcprov of the same
          release; none of them enter the shaded server jars), and keep Shiro on the 3.x line
@@ -372,7 +372,7 @@
       <!--
         Aligns every io.netty artifact, the platform-classified epoll and kqueue natives included.
         Managing only the core modules would leave those natives at the release neo4j-harness
-        declares, 4.1.138 for 5.26.32, under newer classes. A native library older than its classes
+        declares, 4.1.141 for 5.26.35, under newer classes. A native library older than its classes
         can lack a JNI symbol they call. On Linux, that once made the embedded Neo4j terminate Bolt
         connections while writing a result.
       -->
