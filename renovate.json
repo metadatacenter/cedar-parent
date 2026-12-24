@@ -120,20 +120,6 @@
       "groupName": "logging stack"
     },
     {
-      "description": "Dropwizard 5's request logging reads PatternLayout.DEFAULT_CONVERTER_MAP, which Logback 1.6 removed. The cedar-parent enforcer holds the same ceiling.",
-      "matchPackageNames": [
-        "/^ch\\.qos\\.logback:/"
-      ],
-      "allowedVersions": "<1.6.0"
-    },
-    {
-      "description": "logback-access 2.0.14 is the first release built against Logback 1.6, so the Logback ceiling holds it at 2.0.13.",
-      "matchPackageNames": [
-        "/^ch\\.qos\\.logback\\.access:/"
-      ],
-      "allowedVersions": "<2.0.14"
-    },
-    {
       "description": "The OpenSearch client must stay on the locked server's 2.19 line, which ops/checks/check_version_pairing.py enforces. Approve an update only together with a hand edit that sets Lucene and reactor-core to the versions the new OpenSearch POM names.",
       "matchPackageNames": [
         "/^org\\.opensearch[.:]/"

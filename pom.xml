@@ -10,7 +10,7 @@
   <url>https://github.com/metadatacenter</url>
   <properties>
     <cedar.version>3.0.12-SNAPSHOT</cedar.version>
-    <dropwizard.version>5.0.2</dropwizard.version>
+    <dropwizard.version>5.0.3</dropwizard.version>
     <dropwizard.metrics.version>4.2.40</dropwizard.metrics.version>
     <mongodb.version>5.17.0</mongodb.version>
     <keycloak.version>26.8.2</keycloak.version>
@@ -31,11 +31,11 @@
     <jakarta.json-api.version>2.1.3</jakarta.json-api.version>
     <swagger.version>2.2.56</swagger.version>
     <org.eclipse.jetty.version>12.1.16</org.eclipse.jetty.version>
-    <!-- The Jersey BOM import keeps every Jersey module on this one version. It runs ahead of the
-         3.1.11 that the Dropwizard 5.0.2 dependency bundle names, within the same 3.1 line. -->
+    <!-- The Jersey BOM import keeps every Jersey module on this one version, which is the one the
+         Dropwizard 5.0.3 dependency bundle names. -->
     <org.glassfish.jersey.version>3.1.12</org.glassfish.jersey.version>
     <!-- The Jackson BOM import keeps every Jackson artifact on this one version. It runs ahead of
-         the 2.21.4 that the Dropwizard 5.0.2 dependency bundle names, within the same 2.x line. -->
+         the 2.23.0 that the Dropwizard 5.0.3 dependency bundle names by one patch release. -->
     <jackson.core.version>2.23.1</jackson.core.version>
     <networknt.json.schema.validator.version>3.0.9</networknt.json.schema.validator.version>
     <rhino.version>1.9.3</rhino.version>
@@ -50,9 +50,9 @@
     <commons.codec.version>1.23.0</commons.codec.version>
     <commons.text.version>1.15.0</commons.text.version>
     <commons.collections4.version>4.6.0</commons.collections4.version>
-    <!-- Patch releases ahead of the Dropwizard 5.0.2 dependency bundle's HttpCore 5.4.2 and
-         HttpClient 5.6.1, on the same minor lines. HttpCore follows the release HttpClient is
-         built against, so it moves with HttpClient and never ahead of it. HttpClient 5.7 removed
+    <!-- The Dropwizard 5.0.3 dependency bundle names HttpClient 5.6.5 and HttpCore 5.5. HttpClient
+         runs one patch release ahead of it. HttpCore stays on 5.4, the line HttpClient 5.6 is built
+         against, so it moves with HttpClient and never ahead of it. HttpClient 5.7 removed
          the PoolingHttpClientConnectionManager constructor that metrics-httpclient5 4.2.40 calls
          when dropwizard-client builds a Jersey client, so every client fails with a
          NoSuchMethodError. Stay on 5.6 until a Metrics release is built against 5.7. -->
@@ -107,14 +107,11 @@
     <org.jspecify.version>1.0.1</org.jspecify.version>
     <!-- JAXB implementation jars use jakarta.xml.bind despite their com.sun.xml.bind group. -->
     <com.sun.xml.bind.version>4.0.10</com.sun.xml.bind.version>
-    <!-- SLF4J runs ahead of the Dropwizard 5.0.2 dependency bundle's 2.0.18 by patch releases.
-         Logback runs ahead of that bundle's 1.5.33 within the same 1.5 maintenance line, under the
-         1.6 ceiling the enforcer's bannedDependencies rule holds. logback-access runs one release
-         ahead of the bundle's 2.0.12. Its 2.0.13 release compiles against logback-core 1.5.38, and
-         2.0.14 is the first built against 1.6, so 2.0.13 is the last that fits under the ceiling. -->
+    <!-- SLF4J and logback-access are the releases the Dropwizard 5.0.3 dependency bundle names.
+         Logback runs two patch releases ahead of that bundle's 1.6.8. The three move together. -->
     <slf4j.version>2.0.20</slf4j.version>
-    <logback.version>1.5.38</logback.version>
-    <logback.access.version>2.0.13</logback.access.version>
+    <logback.version>1.6.10</logback.version>
+    <logback.access.version>2.0.16</logback.access.version>
     <jboss.logging>3.6.3.Final</jboss.logging>
     <log4j.version>2.26.1</log4j.version>
     <org.yaml.snakeyaml.version>2.7</org.yaml.snakeyaml.version>
@@ -1399,20 +1396,6 @@
                     <include>org.metadatacenter:cedar-test-support-library:*:*:test</include>
                   </includes>
                   <searchTransitive>true</searchTransitive>
-                </bannedDependencies>
-                <!-- logback 1.6 removed PatternLayout.DEFAULT_CONVERTER_MAP, which Dropwizard's
-                     LogbackAccessRequestLayout reads in a static initializer, so every server dies
-                     while building its request log. The logback.version property above is what
-                     holds the estate on the 1.5 line; this rule makes raising or dropping that pin
-                     fail here rather than inside a test JVM, where the error names a logback-access
-                     class for a field that lives in logback-classic. -->
-                <bannedDependencies>
-                  <excludes>
-                    <exclude>ch.qos.logback:logback-classic:[1.6,)</exclude>
-                    <exclude>ch.qos.logback:logback-core:[1.6,)</exclude>
-                  </excludes>
-                  <searchTransitive>true</searchTransitive>
-                  <message>logback 1.6 removed PatternLayout.DEFAULT_CONVERTER_MAP, which dropwizard-request-logging reads in a static initializer. Every Dropwizard server then fails at startup with a NoSuchFieldError naming a logback-access class. Keep logback.version on the 1.5 line until Dropwizard ships a build compiled against 1.6.</message>
                 </bannedDependencies>
               </rules>
             </configuration>
