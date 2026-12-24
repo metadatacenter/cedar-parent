@@ -22,7 +22,7 @@
          any account that uses it. -->
     <mysql.connector.j.version>9.7.0</mysql.connector.j.version>
     <org.xerial.sqlite-jdbc.version>3.55.0.0</org.xerial.sqlite-jdbc.version>
-    <redis.clients.jedis.version>5.2.0</redis.clients.jedis.version>
+    <redis.clients.jedis.version>8.1.0</redis.clients.jedis.version>
     <jsonld.version>0.13.6</jsonld.version>
     <titanium-json-ld.version>1.7.0</titanium-json-ld.version>
     <!-- The JSON-P implementation Titanium JSON-LD reads and writes through, and the API it
