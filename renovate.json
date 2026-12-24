@@ -103,20 +103,6 @@
       "allowedVersions": "<5.5.0"
     },
     {
-      "description": "Error Prone 2.43+ compiles to Java 21 bytecode and cannot run in javac on the locked Java 17 toolchain.",
-      "matchPackageNames": [
-        "com.google.errorprone:error_prone_core"
-      ],
-      "allowedVersions": "<2.43.0"
-    },
-    {
-      "description": "Titanium JSON-LD 2.x compiles to Java 21 bytecode; hold on 1.x while Java is locked to 17.",
-      "matchPackageNames": [
-        "com.apicatalog:titanium-json-ld"
-      ],
-      "allowedVersions": "<2.0.0"
-    },
-    {
       "description": "Exclude Byte Buddy -jdk5 Multi-Release artifacts, which double the jar size with META-INF/versions/8 duplicates that shaded server jars do not activate.",
       "matchPackageNames": [
         "/^net\\.bytebuddy:/"

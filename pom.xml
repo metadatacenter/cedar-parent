@@ -169,10 +169,9 @@
     <maven.site.plugin.version>3.22.0</maven.site.plugin.version>
     <jaxb2.maven.plugin.version>4.3.1</jaxb2.maven.plugin.version>
     <spotless.maven.plugin.version>3.12.0</spotless.maven.plugin.version>
-    <!-- Error Prone 2.42.0 is the last release that runs on JDK 17 (2.43+ requires JDK 21+ to
-         execute javac, even when targeting release 17). Used only by the opt-in error-prone and
-         nullaway profiles below, never in the ordinary build. -->
-    <error.prone.version>2.42.0</error.prone.version>
+    <!-- Used only by the opt-in error-prone and nullaway profiles below, never in the ordinary
+         build. -->
+    <error.prone.version>2.54.0</error.prone.version>
     <nullaway.version>0.14.4</nullaway.version>
     <nullaway.annotated.packages>org.metadatacenter.model.validation</nullaway.annotated.packages>
     <!-- The packages cedar-model-library, cedar-core-library and cedar-config-library own, all of
@@ -188,7 +187,7 @@
     <maven.central-publishing.plugin.version>0.12.0</maven.central-publishing.plugin.version>
     <maven.gpg.plugin.version>3.2.8</maven.gpg.plugin.version>
     <git.commit.id.maven.plugin.version>9.2.0</git.commit.id.maven.plugin.version>
-    <java.version>17</java.version>
+    <java.version>21</java.version>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
     <!-- Managed versions for artifacts that reach most of this estate transitively (a few, such as
@@ -1382,10 +1381,10 @@
                 <requireMavenVersion>
                   <version>${maven.version}</version>
                 </requireMavenVersion>
-                <!-- The app crashes at runtime on JDKs newer than 17 (Keycloak/OpenSearch), and
-                     newer build JDKs have broken ByteBuddy/Hibernate init. Lock the build JVM to 17. -->
+                <!-- OpenSearch 2.19 and Neo4j 5.26 run on nothing newer than Java 21, and the Neo4j
+                     harness runs inside the test JVM. Lock the build JVM to 21. -->
                 <requireJavaVersion>
-                  <version>[17,18)</version>
+                  <version>[21,22)</version>
                 </requireJavaVersion>
                 <!-- cedar-test-support-library contains in-memory authentication and embedded
                      dependency fixtures. It belongs on a test classpath only: a compile or runtime
@@ -1949,6 +1948,7 @@
                   <arg>-J--add-opens=jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED</arg>
                   <arg>-J--add-opens=jdk.compiler/com.sun.tools.javac.comp=ALL-UNNAMED</arg>
                   <arg>-XDcompilePolicy=simple</arg>
+                  <arg>-XDaddTypeAnnotationsToSymbol=true</arg>
                   <arg>--should-stop=ifError=FLOW</arg>
                   <arg>-Xplugin:ErrorProne -XepAllErrorsAsWarnings -XepIgnoreUnknownCheckNames -XepExcludedPaths:.*/target/generated-sources/.* -Xep:MissingOverride:OFF -Xep:NonApiType:OFF -Xep:AddressSelection:OFF -Xep:EmptyBlockTag:OFF -Xep:OperatorPrecedence:OFF -Xep:PatternMatchingInstanceof:OFF -Xep:StringSplitter:OFF -Xep:JavaTimeDefaultTimeZone:OFF -Xep:NotJavadoc:OFF -Xep:MissingSummary:OFF -Xep:StringCaseLocaleUsage:OFF -Xep:SameNameButDifferent:OFF -Xep:StringConcatToTextBlock:OFF -Xep:UnnecessaryParentheses:OFF -Xep:StatementSwitchToExpressionSwitch:OFF -Xep:EffectivelyPrivate:OFF -Xep:VariableNameSameAsType:OFF -Xep:InvalidBlockTag:OFF -Xep:LoopOverCharArray:OFF -Xep:NonCanonicalType:OFF -Xep:ImmutableEnumChecker:OFF</arg>
                 </compilerArgs>
@@ -1997,6 +1997,7 @@
                   <arg>-J--add-opens=jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED</arg>
                   <arg>-J--add-opens=jdk.compiler/com.sun.tools.javac.comp=ALL-UNNAMED</arg>
                   <arg>-XDcompilePolicy=simple</arg>
+                  <arg>-XDaddTypeAnnotationsToSymbol=true</arg>
                   <arg>--should-stop=ifError=FLOW</arg>
                   <arg>-Xmaxerrs</arg>
                   <arg>10000</arg>

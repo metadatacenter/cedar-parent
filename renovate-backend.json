@@ -48,11 +48,11 @@
       "dependencyDashboardApproval": true
     },
     {
-      "description": "Java is locked to 17, as the cedar-parent enforcer requires. Renovate reads the version from actions/setup-java in CI; moving it is an estate-wide change to the profile, CI, enforcer and runtime image together.",
+      "description": "Java is locked to 21, as the cedar-parent enforcer requires. OpenSearch 2.19 and Neo4j 5.26 run on nothing newer. Renovate reads the version from actions/setup-java in CI; moving it is an estate-wide change to the profile, CI, enforcer and runtime image together.",
       "matchDatasources": [
         "java-version"
       ],
-      "allowedVersions": "<18"
+      "allowedVersions": "<22"
     },
     {
       "description": "Every repository carries its own Maven wrapper, and moving Maven is one change across all of them, made just after a release. The dashboard offers it; nothing opens it unasked.",
