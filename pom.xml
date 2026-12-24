@@ -65,7 +65,7 @@
     <apache.commons.net.version>3.13.0</apache.commons.net.version>
     <apache.commons.cli.version>1.11.0</apache.commons.cli.version>
     <apache.commons.validator.version>1.11.0</apache.commons.validator.version>
-    <apache.poi.version>5.5.1</apache.poi.version>
+    <apache.poi.version>6.0.1</apache.poi.version>
     <java.dev.jna.version>5.19.1</java.dev.jna.version>
     <hibernate-core.version>6.6.59.Final</hibernate-core.version>
     <jakarta.annotation-api.version>2.1.1</jakarta.annotation-api.version>
