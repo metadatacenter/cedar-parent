@@ -103,20 +103,6 @@
       "allowedVersions": "<5.5.0"
     },
     {
-      "description": "Error Prone 2.43+ compiles to Java 21 bytecode and cannot run in javac on the locked Java 17 toolchain.",
-      "matchPackageNames": [
-        "com.google.errorprone:error_prone_core"
-      ],
-      "allowedVersions": "<2.43.0"
-    },
-    {
-      "description": "Titanium JSON-LD 2.x compiles to Java 21 bytecode; hold on 1.x while Java is locked to 17.",
-      "matchPackageNames": [
-        "com.apicatalog:titanium-json-ld"
-      ],
-      "allowedVersions": "<2.0.0"
-    },
-    {
       "description": "Exclude Byte Buddy -jdk5 Multi-Release artifacts, which double the jar size with META-INF/versions/8 duplicates that shaded server jars do not activate.",
       "matchPackageNames": [
         "/^net\\.bytebuddy:/"
@@ -132,20 +118,6 @@
         "/^org\\.apache\\.logging\\.log4j:/"
       ],
       "groupName": "logging stack"
-    },
-    {
-      "description": "Dropwizard 5's request logging reads PatternLayout.DEFAULT_CONVERTER_MAP, which Logback 1.6 removed. The cedar-parent enforcer holds the same ceiling.",
-      "matchPackageNames": [
-        "/^ch\\.qos\\.logback:/"
-      ],
-      "allowedVersions": "<1.6.0"
-    },
-    {
-      "description": "logback-access 2.0.14 is the first release built against Logback 1.6, so the Logback ceiling holds it at 2.0.13.",
-      "matchPackageNames": [
-        "/^ch\\.qos\\.logback\\.access:/"
-      ],
-      "allowedVersions": "<2.0.14"
     },
     {
       "description": "The OpenSearch client must stay on the locked server's 2.19 line, which ops/checks/check_version_pairing.py enforces. Approve an update only together with a hand edit that sets Lucene and reactor-core to the versions the new OpenSearch POM names.",
