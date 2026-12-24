@@ -24,11 +24,9 @@
     <org.xerial.sqlite-jdbc.version>3.55.0.0</org.xerial.sqlite-jdbc.version>
     <redis.clients.jedis.version>8.1.0</redis.clients.jedis.version>
     <jsonld.version>0.13.6</jsonld.version>
-    <titanium-json-ld.version>1.7.0</titanium-json-ld.version>
-    <!-- The JSON-P implementation Titanium JSON-LD reads and writes through, and the API it
-         implements. Keycloak 26.8.2 ships the same two releases. -->
-    <org.eclipse.parsson.version>1.1.9</org.eclipse.parsson.version>
-    <jakarta.json-api.version>2.1.3</jakarta.json-api.version>
+    <!-- Titanium converts between Java values only, and its N-Quads writer releases separately. -->
+    <titanium-json-ld.version>2.0.1</titanium-json-ld.version>
+    <titanium-rdf-n-quads.version>2.2.0</titanium-rdf-n-quads.version>
     <swagger.version>2.2.56</swagger.version>
     <org.eclipse.jetty.version>12.1.16</org.eclipse.jetty.version>
     <!-- The Jersey BOM import keeps every Jersey module on this one version, which is the one the
@@ -1006,14 +1004,9 @@
         <version>${titanium-json-ld.version}</version>
       </dependency>
       <dependency>
-        <groupId>org.eclipse.parsson</groupId>
-        <artifactId>parsson</artifactId>
-        <version>${org.eclipse.parsson.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>jakarta.json</groupId>
-        <artifactId>jakarta.json-api</artifactId>
-        <version>${jakarta.json-api.version}</version>
+        <groupId>com.apicatalog</groupId>
+        <artifactId>titanium-rdf-n-quads</artifactId>
+        <version>${titanium-rdf-n-quads.version}</version>
       </dependency>
 
       <dependency>
