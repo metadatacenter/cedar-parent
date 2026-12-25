@@ -92,7 +92,7 @@
          at its 9.11 name. The independently versioned driver stays on its compatible 5.28
          maintenance line. embedded-redis 1.4.4 bundles Redis 6.2.x and has no Redis 7.2 binary.
          These suites therefore provide backend-free command and queue coverage, not deployed
-         Redis 7.2.7 parity. Those semantics require the real-stack smoke until the helper is
+         Redis 7.2.17 parity. Those semantics require the real-stack smoke until the helper is
          isolated or replaced. Flapdoodle and MariaDB4j provide the Mongo and MariaDB
          test engines. Flapdoodle resolves a MongoDB package through its operating-system detection,
          de.flapdoodle.os, which it brings at a version that recognizes Ubuntu 26.04, the release
