@@ -36,7 +36,6 @@
          the 2.23.0 that the Dropwizard 5.0.3 dependency bundle names by one patch release. -->
     <jackson.core.version>2.23.1</jackson.core.version>
     <networknt.json.schema.validator.version>3.0.9</networknt.json.schema.validator.version>
-    <rhino.version>1.9.3</rhino.version>
     <!-- RESTEasy serves the Keycloak admin client in every server and the admin tool. The Keycloak
          event listener does not resolve these managed artifacts. It compiles against the RESTEasy
          that keycloak-services supplies as provided, which is the version its Keycloak runs. -->
@@ -481,11 +480,6 @@
         <groupId>org.apache.commons</groupId>
         <artifactId>commons-collections4</artifactId>
         <version>${commons.collections4.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>org.mozilla</groupId>
-        <artifactId>rhino</artifactId>
-        <version>${rhino.version}</version>
       </dependency>
       <dependency>
         <groupId>com.networknt</groupId>
