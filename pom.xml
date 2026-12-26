@@ -135,6 +135,13 @@
     <!-- How long Surefire and Failsafe wait for a test JVM's shutdown hooks before halting it.
          Embedded Neo4j, MariaDB and MongoDB stop in those hooks, and JaCoCo writes its data in one. -->
     <cedar.test.forkExitTimeoutSeconds>180</cedar.test.forkExitTimeoutSeconds>
+    <!-- How long one test method may run before JUnit prints every thread's stack and interrupts it,
+         and how long a test JVM may run before Surefire and Failsafe stop it. A test that waits for
+         something that never answers otherwise holds up a local build without end, and leaves nothing
+         that says where it stopped. The longest test class takes under two minutes and the longest
+         module under ten, and CI stops a job after thirty. -->
+    <cedar.test.methodTimeout>10 m</cedar.test.methodTimeout>
+    <cedar.test.forkTimeoutSeconds>1500</cedar.test.forkTimeoutSeconds>
     <!-- How many test JVMs Surefire runs at once for one module. Each JVM runs its classes one
          after another, so a test class shares configuration, services and embedded stores only with
          the classes in its own JVM, and every JVM starts its stores on ports the operating system
@@ -1580,6 +1587,7 @@
                  data dump on a loaded machine, and the module then fails its coverage check with a
                  ratio of 0.00. -->
             <forkedProcessExitTimeoutInSeconds>${cedar.test.forkExitTimeoutSeconds}</forkedProcessExitTimeoutInSeconds>
+            <forkedProcessTimeoutInSeconds>${cedar.test.forkTimeoutSeconds}</forkedProcessTimeoutInSeconds>
             <forkCount>${cedar.test.forkCount}</forkCount>
             <reuseForks>true</reuseForks>
             <systemPropertyVariables>
@@ -1591,6 +1599,8 @@
                    covered separately against embedded Redis; avoid one network timeout for every
                    HTTP and Cypher log event in every other test JVM. -->
               <cedar.test.suppressAppLogQueue>${cedar.test.suppressAppLogQueue}</cedar.test.suppressAppLogQueue>
+              <junit.jupiter.execution.timeout.default>${cedar.test.methodTimeout}</junit.jupiter.execution.timeout.default>
+              <junit.jupiter.execution.timeout.threaddump.enabled>true</junit.jupiter.execution.timeout.threaddump.enabled>
               <!-- Production drivers retain their defaults. Outage tests need the same exception
                    path, not thirty seconds of retry/backoff before reaching it. -->
               <cedar.test.dependencyTimeoutMillis>${cedar.test.dependencyTimeoutMillis}</cedar.test.dependencyTimeoutMillis>
@@ -1658,10 +1668,13 @@
           <version>${maven.failsafe.plugin.version}</version>
           <configuration>
             <forkedProcessExitTimeoutInSeconds>${cedar.test.forkExitTimeoutSeconds}</forkedProcessExitTimeoutInSeconds>
+            <forkedProcessTimeoutInSeconds>${cedar.test.forkTimeoutSeconds}</forkedProcessTimeoutInSeconds>
             <!-- The same test environment as Surefire's above, for the reasons given there. -->
             <systemPropertyVariables>
               <junit.jupiter.extensions.autodetection.enabled>true</junit.jupiter.extensions.autodetection.enabled>
               <cedar.test.suppressAppLogQueue>${cedar.test.suppressAppLogQueue}</cedar.test.suppressAppLogQueue>
+              <junit.jupiter.execution.timeout.default>${cedar.test.methodTimeout}</junit.jupiter.execution.timeout.default>
+              <junit.jupiter.execution.timeout.threaddump.enabled>true</junit.jupiter.execution.timeout.threaddump.enabled>
               <cedar.test.dependencyTimeoutMillis>${cedar.test.dependencyTimeoutMillis}</cedar.test.dependencyTimeoutMillis>
               <jdk.httpclient.enableAllMethodRetry>false</jdk.httpclient.enableAllMethodRetry>
             </systemPropertyVariables>
