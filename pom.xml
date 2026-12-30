@@ -196,7 +196,7 @@
          more than one version across the build before it was managed here, meaning the choice fell
          to whichever upstream pom happened to sit nearest. Managed so that an upstream release
          cannot move a shipped artifact on its own. -->
-    <transitive.netty.version>4.1.142.Final</transitive.netty.version>
+    <transitive.netty.version>4.2.22.Final</transitive.netty.version>
     <!-- Lucene and reactor-core carry the versions that the OpenSearch POM at opensearch.version
          names. Move them with opensearch.version and never alone. OpenSearch is built against one
          Lucene, and a newer reactor-core runs ahead of what its client was tested with. -->
@@ -378,7 +378,10 @@
         Managing only the core modules would leave those natives at the release neo4j-harness
         declares, 4.1.141 for 5.26.35, under newer classes. A native library older than its classes
         can lack a JNI symbol they call. On Linux, that once made the embedded Neo4j terminate Bolt
-        connections while writing a result.
+        connections while writing a result. The version follows the Neo4j driver, which is built
+        against the 4.2 line. The harness runs its embedded Bolt server on 4.2 only with the in-JVM
+        local connector disabled, so every suite starts it through cedar-neo4j-harness-library's
+        CedarNeo4jBuilders.
       -->
       <dependency>
         <groupId>io.netty</groupId>
