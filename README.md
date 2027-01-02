@@ -7,27 +7,27 @@ Parent project for all CEDAR Java-based components
 This repository contains a POM that specifies configuration and dependency version information for all Java-based CEDAR components.
 The [CEDAR project repository](https://github.com/metadatacenter/cedar-project) contains a POM that can be used to build these components.
 
-#### Building and Installing
+## Building and Installing
 
 To build you must have the following items installed:
 
 + [Java 21](https://adoptium.net/temurin/releases/?version=21)
-+ A tool for checking out a [Git](http://git-scm.com/) repository.
-+ Apache's [Maven](http://maven.apache.org/index.html).
++ [Git](https://git-scm.com/)
++ Apache [Maven](https://maven.apache.org/) (or the bundled `./mvnw` wrapper)
 
 Get a copy of the latest code:
 
-    git clone https://github.com/metadatacenter/cedar-parent.git
+```bash
+git clone https://github.com/metadatacenter/cedar-parent.git
+cd cedar-parent
+./mvnw clean install
+```
 
-Change into the cedar-parent directory:
+From a configured CEDAR workspace, `cedarcli build parent` (or `cedarcli build java`) installs this
+parent before building downstream repositories. Setup, build, and dependency management details are
+maintained in the [CEDAR backend runbook](https://github.com/metadatacenter/cedar-development/blob/develop/ops/BACKEND-RUNBOOK.md).
 
-    cd cedar-parent 
-
-Then build it with Maven:
-
-    mvn clean install
-
-#### Questions
+## Questions
 
 If you have questions about this repository, please subscribe to the [CEDAR Developer Support
 mailing list](https://mailman.stanford.edu/mailman/listinfo/cedar-developers).
